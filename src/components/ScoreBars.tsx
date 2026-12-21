@@ -11,8 +11,9 @@ export function ScoreBars({ score }: { score: { relevance: number; novelty: numb
       {PARTS.map((p) => (
         <div key={p.k} title={p.hint}>
           <dt className="text-[11px] text-ink-3">{p.l}</dt>
-          <dd className="mt-1 h-1 rounded bg-line-soft" aria-label={`${p.l} ${Math.round(score[p.k] * 100)}점`}>
-            <div className="h-1 rounded bg-ink-2" style={{ width: `${Math.max(4, score[p.k] * 100)}%` }} />
+          <dd className="mt-1 h-1 rounded bg-line-soft">
+            <span className="sr-only">{Math.round(score[p.k] * 100)}점</span>
+            <div aria-hidden="true" className="h-1 rounded bg-ink-2" style={{ width: `${Math.max(4, score[p.k] * 100)}%` }} />
           </dd>
         </div>
       ))}

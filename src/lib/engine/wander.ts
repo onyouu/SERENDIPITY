@@ -154,7 +154,7 @@ export async function wander(api: Api, opts: WanderOptions): Promise<WanderResul
 
   // When wandering far, fields right next to the seed are only kept if nothing farther was reached.
   if (w >= 0.67) {
-    const far = scored.filter((d) => d.score.novelty >= 0.4);
+    const far = scored.filter((d) => d.score.novelty > 0.5);
     if (far.length >= Math.min(limit, 4)) scored.splice(0, scored.length, ...far);
   }
 

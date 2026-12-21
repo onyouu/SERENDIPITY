@@ -25,6 +25,10 @@ describe("seed matching", () => {
     expect(["concepts-learning", "services-study-cafe"]).toContain(r.candidates[0].key);
     expect(r.candidates[0].reasons.length).toBeGreaterThan(0);
   });
+  it("prefers a field that covers several words of the sentence", async () => {
+    const r = await matchSeed(sampleApi(), "음악과 인공지능을 결합하고 싶어");
+    expect(r.candidates[0].key).toBe("software-ai-music");
+  });
   it("seeds from an entity name", async () => {
     const r = await matchSeed(sampleApi(), "노션");
     expect(r.candidates.map((c) => c.key)).toContain("software-productivity");

@@ -36,6 +36,7 @@ test("explore → change dial → spark an idea card → open the shared link", 
   await page.getByRole("radio", { name: "예상 밖의 연결" }).click();
   await expect(page.getByRole("radio", { name: "예상 밖의 연결" })).toHaveAttribute("aria-checked", "true");
   expect((await wandered).ok()).toBe(true);
+  await expect(page.getByText(/바로 전 결과와 비교: 새로 나타난 분야/)).toBeVisible();
   await expect(sparkButtons.first()).toBeEnabled({ timeout: 20_000 });
   const after = await page.locator("aside ol > li .serif").allTextContents();
   expect(after.join()).not.toEqual(before.join());
@@ -63,11 +64,20 @@ test("explore → change dial → spark an idea card → open the shared link", 
 });
 
 test("bridge two distant fields", async ({ page }) => {
-  await page.goto("/explore?q=" + encodeURIComponent("혼자 공부하는 학생들을 위한 서비스를 만들고 싶어"));
+  await page.goto("/explore?s=concepts-learning&q=" + encodeURIComponent("혼자 공부하는 학생들을 위한 서비스를 만들고 싶어"));
   await expect(page.getByRole("button", { name: "이 연결로 아이디어 만들기" }).first()).toBeVisible({ timeout: 20_000 });
   await page.getByLabel("이어 볼 분야").fill("진화");
   await page.getByRole("button", { name: "잇기", exact: true }).click();
   await expect(page.getByRole("button", { name: "이 다리로 아이디어 만들기" }).first()).toBeVisible({ timeout: 25_000 });
+});
+
+test("a bridge that cannot be found says so instead of inventing one", async ({ page }) => {
+  await page.goto("/explore?s=services-study-cafe&q=" + encodeURIComponent("스터디카페"));
+  await expect(page.getByRole("button", { name: "이 연결로 아이디어 만들기" }).first()).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel("이어 볼 분야").fill("진화");
+  await page.getByRole("button", { name: "잇기", exact: true }).click();
+  await expect(page.getByText("관측된 관계만으로는 두 분야가 이어지지 않았습니다.")).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByRole("button", { name: "이 다리로 아이디어 만들기" })).toHaveCount(0);
 });
 
 test("expand a node from the inspector", async ({ page }) => {

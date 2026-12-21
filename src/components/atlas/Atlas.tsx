@@ -125,8 +125,9 @@ export function Atlas(props: AtlasProps) {
       <svg
         ref={svgRef}
         viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
-        className="h-full w-full touch-none select-none outline-none"
-        role="img"
+        className="h-full w-full touch-none select-none"
+        role="group"
+        aria-roledescription="지도"
         aria-label="탐색 지도: 가운데가 시작 분야, 바깥 고리일수록 분류 체계에서 먼 분야입니다."
         tabIndex={0}
         onKeyDown={onKey}

@@ -1,5 +1,7 @@
 import type { Api } from "../genrank/api";
 import { josa } from "./josa";
+import { ideate } from "./ideate";
+import { getTaxonomy } from "./seed";
 import type { GEdge, GNode } from "./types";
 
 export interface SparkInput {
@@ -68,8 +70,6 @@ export async function spark(api: Api, input: SparkInput): Promise<IdeaCard> {
   const end = steps[steps.length - 1].node;
   if (start.kind !== "category" || end.kind !== "category") throw new Error("PATH_ENDS_MUST_BE_FIELDS");
   const pivots = steps.slice(1, -1).map((s) => s.node).filter((n) => n.kind === "entity");
-  const p1 = pivots[0]?.label ?? "연결 고리";
-  const pk = pivots[pivots.length - 1]?.label ?? p1;
 
   const [qa, qb] = await Promise.all([
     api.categoryQuestions(start.key).catch(() => null),
@@ -102,34 +102,22 @@ export async function spark(api: Api, input: SparkInput): Promise<IdeaCard> {
   const seed = input.seedText?.trim().slice(0, 80);
   const key = steps.map((s) => s.node.id).join(">");
   const v = h(key);
-  const titles = [`${B}의 문법으로 다시 짠 ${A}`, `${A} × ${B}: ${pk}에서 빌려 온 아이디어`, `${pk}처럼 작동하는 ${A}`];
-  const title = titles[v % titles.length];
-  const qA = questionsFrom[0];
-  const qB = questionsTo[0];
-
-  const idea = `'${A}'에서 출발해 ${josa(p1, "을/를")} 거쳐 '${B}'에 닿았습니다. ${B} 쪽에서 ${josa(pk, "이/가")} 사람들에게 주는 경험을 ${A}의 맥락으로 옮겨 오면${seed ? `, "${seed}"라는 목표에` : ""} 지금까지와 다른 형태의 답이 될 수 있습니다.`;
-  const problem = qA
-    ? `AI에게 "${qA}"라고 묻는 사람들은 대개 익숙한 ${A} 안에서만 답을 받습니다. 같은 사람에게 ${B} 쪽 경험이 답이 될 가능성은 아직 탐색되지 않았습니다.`
-    : `${A}에 대한 답은 대개 같은 분야 안에서 맴돕니다. ${B} 쪽 경험이 답이 될 가능성은 아직 탐색되지 않았습니다.`;
-  const users = qA && qB ? `"${qA}"라고 묻는 사람 중, "${qB}"에도 관심이 생길 만한 사람` : `${josa(A, "을/를")} 찾는 사람 중 ${B}에도 열려 있는 사람`;
-  const useCases = [
-    `${A}의 이용 흐름 안에 ${pk} 같은 ${B} 요소를 하나 넣어 보는 작은 실험`,
-    `${josa(B, "을/를")} 즐기는 사람을 ${josa(A, "으로/로")} 데려오는 반대 방향의 연결`,
-    `${josa(p1, "을/를")} 매개로 두 분야를 함께 소개하는 큐레이션이나 콘텐츠`,
-  ];
-  const dist = input.treeDistance;
-  const whyInteresting = [
-    `${dist !== undefined ? `분류 체계에서 ${dist}단계 떨어진 ` : ""}두 분야가 ${josa(pivots.map((p) => p.label).join(" → "), "을/를")} 거치는 관측된 관계로 이어집니다${coAnswers ? ` (함께 언급된 AI 답변 합계 ${coAnswers}건)` : ""}.`,
-    linkQuestions[0] ? `연결은 "${linkQuestions[0]}"라는 질문의 답에서 관측되었습니다.` : "",
-    "함께 언급되었다는 사실은 기능이 비슷하거나 인과관계가 있다는 뜻이 아니므로, 연결이 왜 생겼는지가 탐구의 출발점입니다.",
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const nextQuestions = [
-    qA && qB ? `"${qB}"에 대한 답이 "${qA}"에 대한 답도 될 수 있다면?` : `${B}의 방식이 ${A}에서도 통할까?`,
-    `${josa(pk, "이/가")} 주는 것 중 지금의 ${A}에 없는 것은 무엇일까?`,
-    `${josa(p1, "과/와")} ${josa(B, "을/를")} 함께 찾는 사람은 어떤 상황에 있을까?`,
-  ];
+  const tax = await getTaxonomy(api).catch(() => null);
+  const topKeyB = tax?.topOf(end.key);
+  const { title, idea, problem, users, useCases, whyInteresting, nextQuestions } = ideate({
+    A,
+    B,
+    pivots: pivots.map((p) => p.label),
+    topKeyB,
+    topLabelB: topKeyB ? tax?.get(topKeyB)?.name : undefined,
+    seed,
+    questionsFrom,
+    questionsTo,
+    linkQuestions,
+    coAnswers,
+    treeDistance: input.treeDistance,
+    variant: v,
+  });
 
   return {
     id: v.toString(36),

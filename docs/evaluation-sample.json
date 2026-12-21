@@ -1,38 +1,38 @@
 {
   "mode": "sample",
   "k": 5,
-  "generatedAt": "2026-12-21T03:41:03.717Z",
-  "apiCalls": 74,
+  "generatedAt": "2026-12-21T04:32:52.779Z",
+  "apiCalls": 75,
   "table": [
     {
       "method": "1. 키워드 검색 (/categories?q=)",
       "results": 5,
-      "diversity": 0.5333333333333333,
-      "newTop": 0.8,
-      "dist": 3.6,
-      "valid": 0.6,
-      "evidenced": 0.4,
-      "repeat": 0.6
+      "diversity": 0.6,
+      "newTop": 0.6,
+      "dist": 3.2,
+      "valid": 0.2,
+      "evidenced": 0.2,
+      "repeat": 0.4
     },
     {
       "method": "2. 그래프 근접도 (PPR, 허브 보정 없음)",
-      "results": 16,
-      "diversity": 0.95,
-      "newTop": 0.875,
-      "dist": 3.75,
+      "results": 17,
+      "diversity": 0.8333333333333333,
+      "newTop": 0.7058823529411765,
+      "dist": 3.411764705882353,
       "valid": 1,
-      "evidenced": 0.9375,
-      "repeat": 0.25
+      "evidenced": 1,
+      "repeat": 0.23529411764705882
     },
     {
       "method": "3a. Serendipity 익숙한 (w=0)",
       "results": 25,
-      "diversity": 0.8400000000000001,
+      "diversity": 0.8,
       "newTop": 0.8,
       "dist": 3.6,
       "valid": 1,
-      "evidenced": 0.96,
-      "repeat": 0.36
+      "evidenced": 1,
+      "repeat": 0.4
     },
     {
       "method": "3b. Serendipity 균형 (w=0.5)",
@@ -42,486 +42,487 @@
       "dist": 3.76,
       "valid": 1,
       "evidenced": 1,
-      "repeat": 0.4
+      "repeat": 0.32
     },
     {
       "method": "3c. Serendipity 예상 밖 (w=1)",
       "results": 25,
       "diversity": 0.8,
-      "newTop": 0.96,
-      "dist": 3.92,
+      "newTop": 1,
+      "dist": 4,
       "valid": 1,
-      "evidenced": 1,
-      "repeat": 0.24
+      "evidenced": 0.96,
+      "repeat": 0.32
     }
   ],
   "rows": [
     {
       "method": "1. 키워드 검색 (/categories?q=)",
       "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
-      "seed": "concepts-learning",
+      "seed": "services-study-cafe",
       "targets": [
-        "services-study-cafe",
         "services-travel",
+        "concepts-learning",
         "software-ai-music"
       ],
       "paths": [
-        [
-          "category:concepts-learning",
-          "entity:smp_1cy1y61",
-          "category:services-study-cafe"
-        ],
         null,
         [
-          "category:concepts-learning",
-          "entity:smp_fohfok",
-          "entity:smp_19giag1",
-          "category:software-ai-music"
-        ]
+          "category:services-study-cafe",
+          "entity:smp_1w91p7g",
+          "category:concepts-learning"
+        ],
+        null
       ],
       "minAnswers": [
-        1,
         null,
-        9
+        3,
+        null
       ],
       "targetNames": [
-        "스터디카페 및 독서실",
         "여행 플랫폼",
+        "학습 이론 및 공부법",
         "AI 음악 생성 도구"
       ]
     },
     {
       "method": "2. 그래프 근접도 (PPR, 허브 보정 없음)",
       "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
-      "seed": "concepts-learning",
+      "seed": "services-study-cafe",
       "targets": [
-        "software-productivity",
-        "concepts-psychology",
-        "services-study-cafe"
+        "services-coworking",
+        "concepts-learning",
+        "services-libraries"
       ],
       "paths": [
         [
-          "category:concepts-learning",
-          "entity:smp_fohfok",
-          "entity:smp_19giag1",
-          "category:software-productivity"
+          "category:services-study-cafe",
+          "entity:smp_14z1ei9",
+          "category:services-coworking"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_rmijq9",
-          "category:concepts-psychology"
+          "category:services-study-cafe",
+          "entity:smp_1w91p7g",
+          "category:concepts-learning"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_1cy1y61",
-          "category:services-study-cafe"
+          "category:services-study-cafe",
+          "entity:smp_194n3vn",
+          "entity:smp_1t6016r",
+          "category:services-libraries"
         ]
       ],
       "minAnswers": [
-        9,
-        28,
-        1
+        42,
+        3,
+        4
       ],
       "targetNames": [
-        "생산성 및 노트 앱",
-        "심리 및 행동",
-        "스터디카페 및 독서실"
+        "공유 오피스",
+        "학습 이론 및 공부법",
+        "도서관 및 북카페"
       ]
     },
     {
       "method": "3a. Serendipity 익숙한 (w=0)",
       "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
-      "seed": "concepts-learning",
+      "seed": "services-study-cafe",
       "targets": [
-        "concepts-psychology",
+        "services-coworking",
         "software-productivity",
-        "software-wellness",
-        "software-ai-music",
-        "services-study-cafe"
+        "software-collab",
+        "concepts-learning",
+        "concepts-career"
       ],
       "paths": [
         [
-          "category:concepts-learning",
-          "entity:smp_rmijq9",
-          "category:concepts-psychology"
+          "category:services-study-cafe",
+          "entity:smp_14z1ei9",
+          "category:services-coworking"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_fohfok",
-          "entity:smp_19giag1",
+          "category:services-study-cafe",
+          "entity:smp_194n3vn",
           "category:software-productivity"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_fohfok",
-          "entity:smp_19giag1",
-          "category:software-wellness"
+          "category:services-study-cafe",
+          "entity:smp_194n3vn",
+          "category:software-productivity",
+          "entity:smp_9d1ogd",
+          "category:software-collab"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_fohfok",
-          "entity:smp_19giag1",
-          "category:software-ai-music"
+          "category:services-study-cafe",
+          "entity:smp_1w91p7g",
+          "category:concepts-learning"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_1cy1y61",
-          "category:services-study-cafe"
+          "category:services-study-cafe",
+          "entity:smp_14z1ei9",
+          "category:services-coworking",
+          "entity:smp_g8mnxh",
+          "category:concepts-career"
         ]
       ],
       "minAnswers": [
-        28,
-        9,
-        9,
-        9,
-        1
+        42,
+        29,
+        29,
+        3,
+        5
       ],
       "targetNames": [
-        "심리 및 행동",
+        "공유 오피스",
         "생산성 및 노트 앱",
-        "명상 및 웰니스 앱",
-        "AI 음악 생성 도구",
-        "스터디카페 및 독서실"
+        "협업 도구",
+        "학습 이론 및 공부법",
+        "커리어 및 직무 개발"
       ]
     },
     {
       "method": "3b. Serendipity 균형 (w=0.5)",
       "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
-      "seed": "concepts-learning",
+      "seed": "services-study-cafe",
       "targets": [
         "software-productivity",
-        "activities-skills",
-        "concepts-psychology",
-        "software-ai-music",
-        "software-language"
+        "services-coworking",
+        "concepts-learning",
+        "software-collab",
+        "concepts-career"
       ],
       "paths": [
         [
-          "category:concepts-learning",
-          "entity:smp_fohfok",
-          "entity:smp_19giag1",
+          "category:services-study-cafe",
+          "entity:smp_194n3vn",
           "category:software-productivity"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_1cy1y61",
-          "entity:smp_s6ipc0",
-          "category:activities-skills"
+          "category:services-study-cafe",
+          "entity:smp_14z1ei9",
+          "category:services-coworking"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_rmijq9",
-          "category:concepts-psychology"
+          "category:services-study-cafe",
+          "entity:smp_1w91p7g",
+          "category:concepts-learning"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_fohfok",
-          "entity:smp_19giag1",
-          "category:software-ai-music"
+          "category:services-study-cafe",
+          "entity:smp_194n3vn",
+          "category:software-productivity",
+          "entity:smp_9d1ogd",
+          "category:software-collab"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_1cy1y61",
-          "entity:smp_s6ipc0",
-          "category:software-language"
+          "category:services-study-cafe",
+          "entity:smp_14z1ei9",
+          "category:services-coworking",
+          "entity:smp_g8mnxh",
+          "category:concepts-career"
         ]
       ],
       "minAnswers": [
-        9,
-        8,
-        28,
-        9,
-        8
+        29,
+        42,
+        3,
+        29,
+        5
       ],
       "targetNames": [
         "생산성 및 노트 앱",
-        "학습 및 스킬 개발",
-        "심리 및 행동",
-        "AI 음악 생성 도구",
-        "외국어 학습 앱"
+        "공유 오피스",
+        "학습 이론 및 공부법",
+        "협업 도구",
+        "커리어 및 직무 개발"
       ]
     },
     {
       "method": "3c. Serendipity 예상 밖 (w=1)",
       "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
-      "seed": "concepts-learning",
+      "seed": "services-study-cafe",
       "targets": [
-        "activities-skills",
         "software-productivity",
-        "software-ai-music",
-        "software-language",
-        "concepts-psychology"
+        "concepts-career",
+        "concepts-learning",
+        "software-collab",
+        "events-exhibitions"
       ],
       "paths": [
         [
-          "category:concepts-learning",
-          "entity:smp_1cy1y61",
-          "entity:smp_s6ipc0",
-          "category:activities-skills"
-        ],
-        [
-          "category:concepts-learning",
-          "entity:smp_fohfok",
-          "entity:smp_19giag1",
+          "category:services-study-cafe",
+          "entity:smp_194n3vn",
           "category:software-productivity"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_fohfok",
-          "entity:smp_19giag1",
-          "category:software-ai-music"
+          "category:services-study-cafe",
+          "entity:smp_14z1ei9",
+          "category:services-coworking",
+          "entity:smp_g8mnxh",
+          "category:concepts-career"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_1cy1y61",
-          "entity:smp_s6ipc0",
-          "category:software-language"
+          "category:services-study-cafe",
+          "entity:smp_1w91p7g",
+          "category:concepts-learning"
         ],
         [
-          "category:concepts-learning",
-          "entity:smp_rmijq9",
-          "category:concepts-psychology"
+          "category:services-study-cafe",
+          "entity:smp_194n3vn",
+          "category:software-productivity",
+          "entity:smp_9d1ogd",
+          "category:software-collab"
+        ],
+        [
+          "category:services-study-cafe",
+          "entity:smp_194n3vn",
+          "entity:smp_1t6016r",
+          "category:events-exhibitions"
         ]
       ],
       "minAnswers": [
-        8,
-        9,
-        9,
-        8,
-        28
+        29,
+        5,
+        3,
+        29,
+        3
       ],
       "targetNames": [
-        "학습 및 스킬 개발",
         "생산성 및 노트 앱",
-        "AI 음악 생성 도구",
-        "외국어 학습 앱",
-        "심리 및 행동"
+        "커리어 및 직무 개발",
+        "학습 이론 및 공부법",
+        "협업 도구",
+        "전시 및 박람회"
       ]
     },
     {
       "method": "1. 키워드 검색 (/categories?q=)",
       "seedText": "음악과 인공지능을 결합하고 싶어",
-      "seed": "software-music-streaming",
+      "seed": "software-ai-music",
       "targets": [
-        "software-ai-music"
+        "software-music-streaming"
       ],
       "paths": [
-        [
-          "category:software-music-streaming",
-          "entity:smp_1i6f6gc",
-          "entity:smp_4ifob3",
-          "category:software-ai-music"
-        ]
+        null
       ],
       "minAnswers": [
-        3
+        null
       ],
       "targetNames": [
-        "AI 음악 생성 도구"
+        "음악 스트리밍"
       ]
     },
     {
       "method": "2. 그래프 근접도 (PPR, 허브 보정 없음)",
       "seedText": "음악과 인공지능을 결합하고 싶어",
-      "seed": "software-music-streaming",
+      "seed": "software-ai-music",
       "targets": [
-        "people-composers",
-        "content-podcasts",
-        "events-festivals"
+        "software-wellness",
+        "software-productivity",
+        "concepts-design",
+        "people-composers"
       ],
       "paths": [
         [
-          "category:software-music-streaming",
-          "entity:smp_jaoz1d",
+          "category:software-ai-music",
+          "entity:smp_19giag1",
+          "category:software-wellness"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_19giag1",
+          "category:software-productivity"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_4ifob3",
+          "entity:smp_6vfqi3",
+          "category:concepts-design"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_1h1iyq5",
           "category:people-composers"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_1o9uv3",
-          "category:content-podcasts"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_30bhta",
-          "category:events-festivals"
         ]
       ],
       "minAnswers": [
-        5,
-        5,
-        2
+        42,
+        31,
+        4,
+        4
       ],
       "targetNames": [
-        "작곡가",
-        "팟캐스트",
-        "문화 축제"
+        "명상 및 웰니스 앱",
+        "생산성 및 노트 앱",
+        "예술 및 디자인 이론",
+        "작곡가"
       ]
     },
     {
       "method": "3a. Serendipity 익숙한 (w=0)",
       "seedText": "음악과 인공지능을 결합하고 싶어",
-      "seed": "software-music-streaming",
+      "seed": "software-ai-music",
       "targets": [
-        "content-podcasts",
-        "software-ai-music",
-        "people-composers",
-        "events-festivals",
-        "software-wellness"
+        "software-wellness",
+        "software-productivity",
+        "products-instruments",
+        "concepts-design",
+        "concepts-learning"
       ],
       "paths": [
         [
-          "category:software-music-streaming",
-          "entity:smp_1o9uv3",
-          "category:content-podcasts"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_1i6f6gc",
-          "entity:smp_4ifob3",
-          "category:software-ai-music"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_jaoz1d",
-          "category:people-composers"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_30bhta",
-          "category:events-festivals"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_1i6f6gc",
-          "entity:smp_4ifob3",
+          "category:software-ai-music",
+          "entity:smp_19giag1",
           "category:software-wellness"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_19giag1",
+          "category:software-productivity"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_1wykf6m",
+          "category:products-instruments"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_4ifob3",
+          "entity:smp_6vfqi3",
+          "category:concepts-design"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_19giag1",
+          "entity:smp_fohfok",
+          "category:concepts-learning"
         ]
       ],
       "minAnswers": [
+        42,
+        31,
         5,
-        3,
-        5,
-        2,
-        3
+        4,
+        9
       ],
       "targetNames": [
-        "팟캐스트",
-        "AI 음악 생성 도구",
-        "작곡가",
-        "문화 축제",
-        "명상 및 웰니스 앱"
+        "명상 및 웰니스 앱",
+        "생산성 및 노트 앱",
+        "악기",
+        "예술 및 디자인 이론",
+        "학습 이론 및 공부법"
       ]
     },
     {
       "method": "3b. Serendipity 균형 (w=0.5)",
       "seedText": "음악과 인공지능을 결합하고 싶어",
-      "seed": "software-music-streaming",
+      "seed": "software-ai-music",
       "targets": [
-        "content-podcasts",
+        "concepts-learning",
+        "products-instruments",
         "people-composers",
-        "software-ai-music",
-        "events-festivals",
-        "people-scientists"
+        "software-wellness",
+        "concepts-design"
       ],
       "paths": [
         [
-          "category:software-music-streaming",
-          "entity:smp_1o9uv3",
-          "category:content-podcasts"
+          "category:software-ai-music",
+          "entity:smp_19giag1",
+          "entity:smp_fohfok",
+          "category:concepts-learning"
         ],
         [
-          "category:software-music-streaming",
-          "entity:smp_jaoz1d",
+          "category:software-ai-music",
+          "entity:smp_1wykf6m",
+          "category:products-instruments"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_1h1iyq5",
           "category:people-composers"
         ],
         [
-          "category:software-music-streaming",
-          "entity:smp_1i6f6gc",
+          "category:software-ai-music",
+          "entity:smp_19giag1",
+          "category:software-wellness"
+        ],
+        [
+          "category:software-ai-music",
           "entity:smp_4ifob3",
-          "category:software-ai-music"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_30bhta",
-          "category:events-festivals"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_1o9uv3",
-          "category:content-podcasts",
-          "entity:smp_ldt649",
-          "category:people-scientists"
+          "entity:smp_6vfqi3",
+          "category:concepts-design"
         ]
       ],
       "minAnswers": [
+        9,
         5,
-        5,
-        3,
-        2,
-        5
+        4,
+        42,
+        4
       ],
       "targetNames": [
-        "팟캐스트",
+        "학습 이론 및 공부법",
+        "악기",
         "작곡가",
-        "AI 음악 생성 도구",
-        "문화 축제",
-        "과학자"
+        "명상 및 웰니스 앱",
+        "예술 및 디자인 이론"
       ]
     },
     {
       "method": "3c. Serendipity 예상 밖 (w=1)",
       "seedText": "음악과 인공지능을 결합하고 싶어",
-      "seed": "software-music-streaming",
+      "seed": "software-ai-music",
       "targets": [
-        "content-podcasts",
-        "people-composers",
-        "events-festivals",
         "concepts-design",
-        "people-scientists"
+        "products-instruments",
+        "people-composers",
+        "concepts-learning",
+        "activities-spiritual"
       ],
       "paths": [
         [
-          "category:software-music-streaming",
-          "entity:smp_1o9uv3",
-          "category:content-podcasts"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_jaoz1d",
-          "category:people-composers"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_30bhta",
-          "category:events-festivals"
-        ],
-        [
-          "category:software-music-streaming",
-          "entity:smp_1i6f6gc",
+          "category:software-ai-music",
           "entity:smp_4ifob3",
+          "entity:smp_6vfqi3",
           "category:concepts-design"
         ],
         [
-          "category:software-music-streaming",
-          "entity:smp_1o9uv3",
-          "category:content-podcasts",
-          "entity:smp_ldt649",
-          "category:people-scientists"
+          "category:software-ai-music",
+          "entity:smp_1wykf6m",
+          "category:products-instruments"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_1h1iyq5",
+          "category:people-composers"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_19giag1",
+          "entity:smp_fohfok",
+          "category:concepts-learning"
+        ],
+        [
+          "category:software-ai-music",
+          "entity:smp_19giag1",
+          "category:software-wellness",
+          "entity:smp_zog7rn",
+          "category:activities-spiritual"
         ]
       ],
       "minAnswers": [
+        4,
         5,
-        5,
-        2,
-        2,
-        5
+        4,
+        9,
+        1
       ],
       "targetNames": [
-        "팟캐스트",
-        "작곡가",
-        "문화 축제",
         "예술 및 디자인 이론",
-        "과학자"
+        "악기",
+        "작곡가",
+        "학습 이론 및 공부법",
+        "영적 및 명상 활동"
       ]
     },
     {

@@ -64,31 +64,39 @@ export async function findBridge(api: Api, from: string, to: string, opts: { per
   const n1 = await open([...pick(ga.nodes), ...pick(gb.nodes)]);
   trace.push(`양쪽의 대표 대상 ${n1}개를 열어 다른 분야와의 관계를 확인했습니다.`);
 
-  // Round 2 (only if still disconnected): open the strongest outsiders each side is named with.
-  if (!strongestPath(g, [A], B, { maxHops: 5 })) {
-    const sideA = new Set(ga.nodes.map((n) => n.id));
-    const sideB = new Set(gb.nodes.map((n) => n.id));
-    const outsiders = (side: Set<string>) => {
-      const best = new Map<string, number>();
-      for (const id of side) {
-        if (!opened.has(id)) continue;
-        for (const e of g.edgesOf(nodeId("entity", id))) {
-          if (e.type !== "CO_MENTIONED_WITH") continue;
-          const other = (e.source === nodeId("entity", id) ? e.target : e.source).slice("entity:".length);
-          if (side.has(other) || opened.has(other)) continue;
-          best.set(other, Math.max(best.get(other) ?? 0, e.weight));
-        }
+  // Rounds 2–3 (only while still disconnected): grow each side through the strongest outsiders
+  // it is named with. Opened outsiders join their side, so the frontiers walk toward each other.
+  const HOPS = 6;
+  const sideA = new Set(ga.nodes.map((n) => n.id));
+  const sideB = new Set(gb.nodes.map((n) => n.id));
+  const outsiders = (side: Set<string>, other: Set<string>) => {
+    const best = new Map<string, number>();
+    for (const id of side) {
+      if (!opened.has(id)) continue;
+      for (const e of g.edgesOf(nodeId("entity", id))) {
+        if (e.type !== "CO_MENTIONED_WITH") continue;
+        const o = (e.source === nodeId("entity", id) ? e.target : e.source).slice("entity:".length);
+        if (side.has(o) || opened.has(o)) continue;
+        // an entity the other side already knows is the best meeting point
+        best.set(o, Math.max(best.get(o) ?? 0, e.weight * (other.has(o) ? 2 : 1)));
       }
-      return [...best.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => id);
-    };
-    const n2 = await open([...outsiders(sideA), ...outsiders(sideB)]);
-    if (n2) trace.push(`아직 이어지지 않아, 양쪽 바깥에서 함께 언급된 대상 ${n2}개를 더 열었습니다.`);
+    }
+    return [...best.entries()].sort((x, y) => y[1] - x[1]).slice(0, 2).map(([id]) => id);
+  };
+  for (let round = 2; round <= 3 && !strongestPath(g, [A], B, { maxHops: HOPS }); round++) {
+    const oa = outsiders(sideA, sideB);
+    const ob = outsiders(sideB, sideA);
+    const n = await open([...oa, ...ob]);
+    oa.forEach((id) => sideA.add(id));
+    ob.forEach((id) => sideB.add(id));
+    if (!n) break;
+    trace.push(`아직 이어지지 않아, 양쪽 바깥에서 함께 언급된 대상 ${n}개를 더 열었습니다 (${round}번째).`);
   }
 
   const paths: BridgePath[] = [];
   const avoid = new Set<string>();
   for (let i = 0; i < 3; i++) {
-    const p = strongestPath(g, [A], B, { maxHops: 5, avoid });
+    const p = strongestPath(g, [A], B, { maxHops: HOPS, avoid });
     if (!p) break;
     const steps: PathStep[] = p.nodes.map((id, k) => ({ node: g.nodes.get(id)!, edge: k === 0 ? undefined : p.edges[k - 1] }));
     paths.push({ steps, strength: geometricMean(p.edges.map((e: GEdge) => e.weight)), why: explain(steps, tax) });

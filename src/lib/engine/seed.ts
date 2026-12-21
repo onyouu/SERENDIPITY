@@ -1,3 +1,4 @@
+import { josa } from "./josa";
 import type { Api } from "../genrank/api";
 import { Taxonomy } from "./taxonomy";
 import { keywords, similarity } from "./text";
@@ -38,8 +39,11 @@ export async function matchSeed(api: Api, text: string, opts: { maxApiQueries?: 
     scores.set(key, c);
   };
 
-  // 1. Local lexical match.
+  // 1. Local lexical match. Expansions of one word count once (best match per source word),
+  //    and a field that covers several different words of the sentence gets a bonus.
+  const covered = new Map<string, Set<string>>();
   for (const node of tax.all()) {
+    const perSource = new Map<string, { s: number; detail: string }>();
     const names = [node.name, node.nameEn ?? ""].filter(Boolean);
     for (const k of kws) {
       let best = 0;
@@ -48,13 +52,15 @@ export async function matchSeed(api: Api, text: string, opts: { maxApiQueries?: 
         const sim = nl.includes(k.term) ? 1 : similarity(k.term, n);
         best = Math.max(best, sim);
       }
-      if (best >= 0.5) {
-        bump(node.key, best * k.weight * (node.level > 1 ? 1 : 0.4), {
-          kind: "lexical",
-          detail: k.from ? `"${k.from}" → "${k.term}" ⊂ ${node.name}` : `"${k.term}" ⊂ ${node.name}`,
-        });
+      if (best < 0.5) continue;
+      const src = k.from ?? k.term;
+      const sc = best * k.weight * (node.level > 1 ? 1 : 0.4);
+      if (sc > (perSource.get(src)?.s ?? 0)) {
+        perSource.set(src, { s: sc, detail: k.from ? `"${k.from}" → "${k.term}" ⊂ ${node.name}` : `"${k.term}" ⊂ ${node.name}` });
       }
     }
+    for (const [src, v] of perSource) bump(node.key, v.s, { kind: "lexical", detail: v.detail });
+    if (perSource.size) covered.set(node.key, new Set(perSource.keys()));
   }
 
   // 2. GenRank category search (matches names and the texts of measured questions).
@@ -80,13 +86,17 @@ export async function matchSeed(api: Api, text: string, opts: { maxApiQueries?: 
       const ents = await api.searchEntities(entityQuery);
       for (const e of ents.entities.slice(0, 3)) {
         const strength = e.match?.kind === "exact" ? 1.4 : 0.8;
-        for (const c of e.categories ?? []) bump(c.key, strength * (e.match?.score ?? 0.6), { kind: "entity", detail: `${e.name} 가 순위에 오른 분야` });
+        for (const c of e.categories ?? []) bump(c.key, strength * (e.match?.score ?? 0.6), { kind: "entity", detail: `${josa(e.name, "이/가")} 순위에 오른 분야` });
       }
     } catch {
       /* entity search is optional */
     }
   }
 
+  for (const [key, srcs] of covered) {
+    const c = scores.get(key);
+    if (c && srcs.size > 1) c.score *= 1 + 0.5 * (srcs.size - 1);
+  }
   const candidates = [...scores.values()].sort((a, b) => b.score - a.score).slice(0, 8);
   return { candidates, keywords: kws.map((k) => k.term) };
 }

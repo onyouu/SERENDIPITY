@@ -76,6 +76,7 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
   const [w, setW] = useState<number>(initialW ?? 0.5);
   const [res, setRes] = useState<WanderRes | null>(null);
   const [prevTargets, setPrevTargets] = useState<Set<string> | null>(null);
+  const [change, setChange] = useState<{ added: number; kept: number; novelty: [number, number] } | null>(null);
   const [nodes, setNodes] = useState<Map<string, GNode>>(new Map());
   const [edges, setEdges] = useState<Map<string, GEdge>>(new Map());
   const [positions, setPositions] = useState<Map<string, Pt>>(new Map());
@@ -158,6 +159,12 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
         }
         const sameSeed = seedList.join(",") === seeds.join(",") && res;
         setPrevTargets(sameSeed ? new Set(res!.discoveries.map((d) => d.target.key)) : null);
+        if (sameSeed) {
+          const before = new Set(res!.discoveries.map((d) => d.target.key));
+          const avg = (ds: Discovery[]) => (ds.length ? ds.reduce((n, d) => n + d.score.novelty, 0) / ds.length : 0);
+          const added = r.discoveries.filter((d) => !before.has(d.target.key)).length;
+          setChange({ added, kept: r.discoveries.length - added, novelty: [avg(res!.discoveries), avg(r.discoveries)] });
+        } else setChange(null);
         setRes(r);
         setTops(r.tops);
         setMode(r.mode);
@@ -467,6 +474,12 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
               ))}
             </div>
             <p className="mt-1.5 text-xs text-ink-3">{DIAL.find((d) => d.v === w)?.hint}</p>
+            {change && (
+              <p className="mt-1.5 text-xs text-ink-2" role="status">
+                바로 전 결과와 비교: 새로 나타난 분야 {change.added}개, 이어진 분야 {change.kept}개, 평균 새로움{" "}
+                {Math.round(change.novelty[0] * 100)} → {Math.round(change.novelty[1] * 100)}
+              </p>
+            )}
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={wanderAgain} disabled={busy !== null || !seeds.length} className="rounded-lg border border-line px-3 py-1.5 text-sm text-ink-2 hover:text-ink disabled:opacity-50">
                 다른 연결 찾기
@@ -574,7 +587,7 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
               <div ref={bridgeRef} className="mt-3 scroll-mt-4 space-y-3">
                 {bridge.paths.length === 0 && (
                   <p className="text-sm text-ink-2">
-                    관측된 관계만으로는 두 분야가 이어지지 않았습니다.
+                    관측된 관계만으로는 두 분야가 이어지지 않았습니다. 위의 다른 시작 분야를 고르거나, 발견한 연결 가운데 하나에서 다시 시작해 이어 보세요.
                     {bridge.sharedSources.length > 0 && ` 다만 두 분야 모두 ${josa(bridge.sharedSources.map((s) => s.domain).join(", "), "을/를")} 인용합니다 (약한 근거).`}
                   </p>
                 )}
