@@ -6,7 +6,7 @@
 |---|---|
 | 작품명 | Serendipity |
 | 한 줄 소개 | Discover what you didn't know you were looking for. / 찾고 있던 것 너머의 가능성을 발견하다. |
-| 배포 주소 | (배포 후 기입) |
+| 배포 주소 | https://serendipity-ygty.vercel.app |
 | GitHub 커밋 URL | https://github.com/onyouu/SERENDIPITY/commit/(제출 시점 전체 SHA) |
 | 시연 영상 | https://youtu.be/EI2fsEGK9eE (샘플 데이터로 녹화, 68초) |
 | 사용한 AI 도구 | Claude Code (Anthropic): 코드, 문서, 이미지 구성. 서비스 실행 중에는 생성형 AI를 쓰지 않음 |
@@ -70,7 +70,7 @@ Every path is re-verified against the API on the server before it becomes an ide
 
 ## SNS 소개 문구
 
-> 검색은 늘 가까운 답을 줍니다. Serendipity는 GenRank.com이 측정한 AI 답변 속 관계를 따라 먼 분야까지 걸어가, 근거가 붙은 아이디어 카드를 만들어 줍니다. 다이얼 하나로 '익숙한 연결'부터 '예상 밖의 연결'까지. (배포 주소)
+> 검색은 늘 가까운 답을 줍니다. Serendipity는 GenRank.com이 측정한 AI 답변 속 관계를 따라 먼 분야까지 걸어가, 근거가 붙은 아이디어 카드를 만들어 줍니다. 다이얼 하나로 '익숙한 연결'부터 '예상 밖의 연결'까지. https://serendipity-ygty.vercel.app
 
 ## GitHub 저장소 소개 (About)
 

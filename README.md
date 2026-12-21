@@ -5,7 +5,7 @@
 <p align="center"><b>Discover what you didn't know you were looking for.</b><br>찾고 있던 것 너머의 가능성을 발견하다.</p>
 
 <p align="center">
-배포 주소: <i>배포 후 기입</i> · 데모 영상: <a href="https://youtu.be/EI2fsEGK9eE">YouTube</a> (샘플 데이터로 녹화) · 데이터 출처: <a href="https://www.genrank.com">GenRank.com</a>
+배포 주소: <a href="https://serendipity-ygty.vercel.app">serendipity-ygty.vercel.app</a> · 데모 영상: <a href="https://youtu.be/EI2fsEGK9eE">YouTube</a> (샘플 데이터로 녹화) · 데이터 출처: <a href="https://www.genrank.com">GenRank.com</a>
 </p>
 
 ![탐색 화면](docs/images/explore.png)
