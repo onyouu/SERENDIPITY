@@ -5,12 +5,12 @@ export function HeroAtlas({ tops }: { tops: TopField[] }) {
   const R = 380;
   const n = Math.max(1, tops.length);
   const stars = [
-    { r: 120, a: -1.2 }, { r: 205, a: -0.5 }, { r: 300, a: 0.35 }, { r: 250, a: 1.6 }, { r: 330, a: 2.5 }, { r: 170, a: 3.4 }, { r: 350, a: 4.3 }, { r: 260, a: 5.2 },
+    { r: 125, a: -1.25 }, { r: 215, a: -0.7 }, { r: 300, a: 0.6 }, { r: 250, a: 1.6 }, { r: 330, a: 2.5 }, { r: 170, a: 3.4 }, { r: 350, a: 4.3 }, { r: 260, a: 5.2 },
   ];
   const p = (r: number, a: number) => [r * Math.cos(a), r * Math.sin(a)] as const;
-  const [x1, y1] = p(120, -1.2);
-  const [x2, y2] = p(205, -0.5);
-  const [x3, y3] = p(300, 0.35);
+  const [x1, y1] = p(125, -1.25);
+  const [x2, y2] = p(215, -0.7);
+  const [x3, y3] = p(320, -0.2);
   return (
     <svg viewBox="-430 -430 860 860" className="h-full w-full" aria-hidden="true">
       {[0.25, 0.6, 1].map((k) => (

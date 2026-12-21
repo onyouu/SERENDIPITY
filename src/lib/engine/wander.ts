@@ -85,7 +85,8 @@ export async function wander(api: Api, opts: WanderOptions): Promise<WanderResul
   const rest = seedEntities
     .filter((n) => (n.mentions ?? 0) >= Math.max(1, 0.08 * maxM) && !toOpen.includes(n))
     .sort((a, b) => priority(b) - priority(a));
-  while (reachedFields() < limit + 2 && openedCount < maxFirstHop && rest.length) {
+  const wantFields = limit + 2 + Math.round(4 * w);
+  while (reachedFields() < wantFields && openedCount < maxFirstHop && rest.length) {
     const batch = rest.splice(0, 2);
     openedCount += batch.length;
     const r = await Promise.allSettled(batch.map((n) => api.entityOverview(n.key)));
@@ -94,7 +95,7 @@ export async function wander(api: Api, opts: WanderOptions): Promise<WanderResul
   }
 
   // Second hop: co-mentioned entities from outside the seed field.
-  const secondHop = opts.secondHop ?? (w >= 0.4 ? 3 : 2);
+  const secondHop = opts.secondHop ?? (w >= 0.67 ? 5 : w >= 0.4 ? 3 : 2);
   if (secondHop > 0) {
     const inSeed = new Set(seedEntities.map((n) => n.id));
     const outsiders = new Map<string, number>();
@@ -149,6 +150,12 @@ export async function wander(api: Api, opts: WanderOptions): Promise<WanderResul
     const hub = Math.min(...pivots.map((p) => hubFactor(g.degree(p.id, ["CO_MENTIONED_WITH", "RANKED_IN"]), minDeg)), hubFactor(targetDeg, minTargetDeg));
     const score = serendipityScore({ relevance: (ppr.get(c.id) ?? 0) / maxP, novelty, bridge, evidence, hub }, w);
     scored.push({ target: c, path: steps, score, treeDistance: Math.max(...seeds.map((s) => tax.distance(s, c.key))), why: explain(steps, tax) });
+  }
+
+  // When wandering far, fields right next to the seed are only kept if nothing farther was reached.
+  if (w >= 0.67) {
+    const far = scored.filter((d) => d.score.novelty >= 0.4);
+    if (far.length >= Math.min(limit, 4)) scored.splice(0, scored.length, ...far);
   }
 
   // Diverse selection: repeated pivots and top-level fields are discounted (stronger when wandering).

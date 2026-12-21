@@ -2,7 +2,7 @@ export function SampleBadge() {
   return (
     <span
       className="rounded border border-amber/60 px-1.5 py-0.5 text-xs text-amber"
-      title="GENRANK_API_KEY가 설정되지 않아 문서의 응답 형식을 흉내 낸 샘플 데이터로 동작 중입니다. 숫자는 GenRank.com의 측정값이 아닙니다."
+      title="API 키가 설정되지 않아 문서의 응답 형식을 흉내 낸 샘플 데이터로 동작 중입니다. 숫자는 GenRank.com의 측정값이 아닙니다."
     >
       샘플 데이터
     </span>

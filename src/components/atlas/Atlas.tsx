@@ -121,7 +121,7 @@ export function Atlas(props: AtlasProps) {
   const seedSet = new Set(seedIds);
 
   return (
-    <div className={`relative ${props.className ?? ""}`}>
+    <div className={props.className ?? "relative h-full w-full"}>
       <svg
         ref={svgRef}
         viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}

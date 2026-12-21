@@ -36,7 +36,10 @@ export function errorResponse(e: unknown) {
 
 /** Per-instance token bucket per client address, protecting the shared GenRank quota. */
 const buckets = new Map<string, { tokens: number; at: number }>();
-export function guard(req: Request, cost = 1, perMinute = 20) {
+const LIMIT = Number(process.env.SERENDIPITY_REQUESTS_PER_MINUTE) || 20;
+
+/** Per-IP token bucket that protects the shared GenRank quota. */
+export function guard(req: Request, cost = 1, perMinute = LIMIT) {
   const ip = (req.headers.get("x-forwarded-for") ?? "local").split(",")[0].trim();
   const now = Date.now();
   const b = buckets.get(ip) ?? { tokens: perMinute, at: now };

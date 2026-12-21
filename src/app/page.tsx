@@ -29,7 +29,7 @@ export default async function Home() {
   const f = await loadFacts();
   return (
     <div className="relative min-h-dvh overflow-hidden">
-      <div className="pointer-events-none absolute top-1/2 right-[-28vw] h-[120vmin] w-[120vmin] -translate-y-1/2 opacity-70 sm:right-[-18vw] lg:right-[-8vw]">
+      <div className="pointer-events-none absolute top-[48vh] right-[-40vw] h-[100vmin] w-[100vmin] -translate-y-1/2 opacity-60 sm:right-[-22vw] lg:right-[-6vw] lg:opacity-80">
         <HeroAtlas tops={f.tops} />
       </div>
 

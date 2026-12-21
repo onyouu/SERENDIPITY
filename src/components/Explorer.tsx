@@ -328,7 +328,7 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
   const seedLabel = seeds.map((s) => nodes.get(`category:${s}`)?.label ?? candidates.find((c) => c.key === s)?.label ?? s).join(", ");
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col lg:h-dvh">
       <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 lg:px-6">
         <Logo />
         <form
@@ -370,8 +370,8 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
         {live}
       </p>
 
-      <main className="grid flex-1 grid-cols-1 lg:h-[calc(100dvh-61px)] lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
-        <section className="relative h-[52vh] min-h-[340px] border-b border-line lg:h-auto lg:border-b-0 lg:border-r" aria-label="탐색 지도">
+      <main className="grid flex-1 grid-cols-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[minmax(0,1fr)] lg:overflow-clip">
+        <section className="relative h-[56vh] min-h-[340px] overflow-hidden border-b border-line lg:h-auto lg:border-b-0 lg:border-r" aria-label="탐색 지도">
           {nodes.size > 0 ? (
             <Atlas
               className="absolute inset-0"
@@ -400,7 +400,7 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
           </p>
         </section>
 
-        <aside className="scrollbar-thin flex flex-col gap-6 overflow-y-auto px-4 py-5 lg:h-full lg:px-6" aria-label="발견 목록">
+        <aside className="scrollbar-thin relative flex min-h-0 flex-col gap-6 overflow-y-auto px-4 py-5 lg:h-full lg:px-6" aria-label="발견 목록">
           {error && (
             <div role="alert" className="rounded-lg border border-danger/50 bg-danger/10 p-3 text-sm text-ink">
               {error}
@@ -716,7 +716,7 @@ function CardDialog({
     <dialog
       ref={ref}
       onClose={onClose}
-      className="m-auto w-[min(860px,calc(100vw-24px))] max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl bg-transparent p-0 text-ink backdrop:bg-space/80"
+      className="m-auto w-[min(860px,calc(100vw_-_24px))] max-h-[calc(100dvh_-_24px)] overflow-y-auto rounded-2xl bg-transparent p-0 text-ink backdrop:bg-space/80"
       aria-label="아이디어 카드"
     >
       <IdeaCardView card={card} id="idea-card" />
