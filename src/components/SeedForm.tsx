@@ -14,9 +14,14 @@ const EXAMPLES = [
 export function SeedForm() {
   const router = useRouter();
   const [q, setQ] = useState("");
+  const [hint, setHint] = useState("");
   const go = (text: string) => {
     const t = text.trim();
-    if (t.length < 2) return;
+    if (t.length < 2) {
+      setHint("두 글자 이상 적어 주세요. 아래 예시를 눌러 바로 시작할 수도 있어요.");
+      return;
+    }
+    setHint("");
     router.push(`/explore?q=${encodeURIComponent(t)}`);
   };
   return (
@@ -36,6 +41,7 @@ export function SeedForm() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           maxLength={200}
+          aria-describedby="hero-seed-hint"
           placeholder="요즘 붙잡고 있는 관심사나 고민을 한 문장으로"
           className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-ink placeholder:text-ink-3 focus:border-amber"
           autoComplete="off"
@@ -44,7 +50,10 @@ export function SeedForm() {
           탐색 시작
         </button>
       </form>
-      <div className="mt-4">
+      <p id="hero-seed-hint" className="mt-2 min-h-5 text-sm text-amber" role="status">
+        {hint}
+      </p>
+      <div className="mt-2">
         <p className="text-xs text-ink-3">이렇게 시작해 볼 수 있어요</p>
         <ul className="mt-2 flex flex-wrap gap-2">
           {EXAMPLES.map((e) => (

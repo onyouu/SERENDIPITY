@@ -24,6 +24,11 @@ export interface IdeaCard {
     questionsTo: string[];
     /** Measured questions whose answers name both ends of an entity–entity link. */
     linkQuestions: string[];
+    /** For each link question: the AI services that named both entities in it. */
+    linkDetails: Array<{ question: string; a: string; b: string; models: string[] }>;
+    /** Latest completed measurement week and the measured AI services. */
+    week: string | null;
+    panel: string[];
     source: string;
   };
   /** Serendipity's creative interpretation: generated from templates, not verified. */
@@ -78,15 +83,27 @@ export async function spark(api: Api, input: SparkInput): Promise<IdeaCard> {
   const questionsFrom = (qa?.questions ?? []).filter((q) => q.status !== "retired").map((q) => q.text).slice(0, 3);
   const questionsTo = (qb?.questions ?? []).filter((q) => q.status !== "retired").map((q) => q.text).slice(0, 3);
 
-  // Questions where a co-mention link shows up: both entities list the question among their top questions.
+  // Questions where a co-mention link shows up: both entities list the question among their top
+  // questions. Per-model cells tell which AI services named both of them for that question.
+  const [modelsRes, runsRes] = await Promise.all([api.models().catch(() => null), api.runs().catch(() => null)]);
+  const modelName = new Map((modelsRes?.models ?? []).map((m) => [m.model_id, m.name]));
   const linkQuestions: string[] = [];
+  const linkDetails: IdeaCard["observed"]["linkDetails"] = [];
   for (let i = 1; i < steps.length; i++) {
     const a = steps[i - 1].node;
     const b = steps[i].node;
     if (a.kind !== "entity" || b.kind !== "entity") continue;
     const [oa, ob] = await Promise.all([api.entityOverview(a.key).catch(() => null), api.entityOverview(b.key).catch(() => null)]);
-    const qb = new Set((ob?.questions ?? []).map((q) => q.slug));
-    for (const q of oa?.questions ?? []) if (qb.has(q.slug) && !linkQuestions.includes(q.text)) linkQuestions.push(q.text);
+    const qb = new Map((ob?.questions ?? []).map((q) => [q.slug, q]));
+    for (const q of oa?.questions ?? []) {
+      const other = qb.get(q.slug);
+      if (!other || linkQuestions.includes(q.text)) continue;
+      linkQuestions.push(q.text);
+      const named = (cells: typeof q.models) => new Set((cells ?? []).filter((c) => (c.mentions ?? 0) > 0).map((c) => c.model_id));
+      const na = named(q.models);
+      const both = [...named(other.models)].filter((m) => na.has(m)).map((m) => modelName.get(m) ?? m);
+      linkDetails.push({ question: q.text, a: a.label, b: b.label, models: both });
+    }
   }
 
   const evidence: string[] = [];
@@ -129,6 +146,9 @@ export async function spark(api: Api, input: SparkInput): Promise<IdeaCard> {
       questionsFrom,
       questionsTo,
       linkQuestions: linkQuestions.slice(0, 3),
+      linkDetails: linkDetails.slice(0, 3),
+      week: runsRes?.runs.find((r) => r.status === "completed")?.week_start ?? null,
+      panel: (modelsRes?.models ?? []).map((m) => m.name),
       source: "GenRank.com",
     },
     interpretation: { idea, problem, users, useCases, whyInteresting, nextQuestions },

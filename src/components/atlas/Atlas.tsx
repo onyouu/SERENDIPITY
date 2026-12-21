@@ -50,6 +50,38 @@ export function Atlas(props: AtlasProps) {
 
   const reset = () => setView({ x: -VB, y: -VB, w: VB * 2, h: VB * 2 });
 
+  // Keep labels readable on screen: text grows with the zoom-out factor on narrow screens.
+  // The viewBox is square and letterboxed, so its scale follows the shorter side of the svg.
+  const [pxSide, setPxSide] = useState(1000);
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setPxSide(Math.min(el.clientWidth || 1000, el.clientHeight || 1000)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const ls = Math.min(2.2, Math.max(1, view.w / Math.max(1, pxSide) / 0.86));
+  const compact = ls > 1.3;
+
+  // On narrow screens the whole atlas makes labels unreadably small: frame the nodes that are
+  // on the map instead (the seed stays in view). "전체 보기" still shows everything.
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || el.clientWidth >= 700 || positions.size === 0) return;
+    let x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    for (const p of positions.values()) {
+      x0 = Math.min(x0, p.x);
+      y0 = Math.min(y0, p.y);
+      x1 = Math.max(x1, p.x);
+      y1 = Math.max(y1, p.y);
+    }
+    const pad = 60;
+    const size = Math.min(VB * 2, Math.max(480, x1 - x0 + pad * 2, y1 - y0 + pad * 2));
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    setView({ x: cx - size / 2, y: cy - size / 2, w: size, h: size });
+  }, [positions]);
+
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
@@ -141,7 +173,7 @@ export function Atlas(props: AtlasProps) {
           {rings.map((r) => (
             <g key={r.n}>
               <circle r={ringRadius(r.n)} fill="none" stroke="var(--color-line-soft)" strokeWidth={1} />
-              <text x={6} y={-ringRadius(r.n) - 6} className="atlas-label" fontSize={11} fill="var(--color-ink-3)">
+              <text x={6} y={-ringRadius(r.n) - 6} className="atlas-label" fontSize={11 * ls} fill="var(--color-ink-3)">
                 {r.label}
               </text>
             </g>
@@ -157,7 +189,7 @@ export function Atlas(props: AtlasProps) {
             return (
               <g key={t.key}>
                 <line x1={60 * Math.cos(edgeA)} y1={60 * Math.sin(edgeA)} x2={RADIUS * Math.cos(edgeA)} y2={RADIUS * Math.sin(edgeA)} stroke="var(--color-line-soft)" strokeWidth={1} strokeDasharray="2 6" />
-                <text x={lx} y={ly} fontSize={12} textAnchor="middle" dominantBaseline="middle" fill={t.key === seedTop ? "var(--color-amber)" : "var(--color-ink-3)"} transform={`rotate(${flip ? deg + 180 : deg} ${lx} ${ly})`}>
+                <text x={lx} y={ly} fontSize={12 * Math.min(ls, 1.6)} textAnchor="middle" dominantBaseline="middle" fill={t.key === seedTop ? "var(--color-amber)" : "var(--color-ink-3)"} transform={`rotate(${flip ? deg + 180 : deg} ${lx} ${ly})`}>
                   {t.label}
                 </text>
               </g>
@@ -240,14 +272,14 @@ export function Atlas(props: AtlasProps) {
                 )}
                 {showLabel && (
                   <text
-                    y={isSeed ? 30 : -r - 7}
+                    y={isSeed ? 30 * ls : -r - 7}
                     textAnchor="middle"
-                    fontSize={isSeed ? 15 : n.kind === "category" ? 12.5 : 11.5}
+                    fontSize={(isSeed ? 15 : n.kind === "category" ? 12.5 : 11.5) * ls}
                     fontWeight={isSeed || onPath ? 600 : 400}
                     fill={onPath || isSeed ? "var(--color-ink)" : "var(--color-ink-2)"}
                     className="atlas-label"
                   >
-                    {n.label.length > 16 ? `${n.label.slice(0, 15)}…` : n.label}
+                    {n.label.length > (compact && !onPath && !isSeed ? 9 : 16) ? `${n.label.slice(0, compact && !onPath && !isSeed ? 8 : 15)}…` : n.label}
                   </text>
                 )}
               </g>
@@ -282,3 +314,4 @@ function star(r: number) {
   const k = r * 0.38;
   return `M0,${-r * 1.5} L${k},${-k} L${r * 1.5},0 L${k},${k} L0,${r * 1.5} L${-k},${k} L${-r * 1.5},0 L${-k},${-k} Z`;
 }
+

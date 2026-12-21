@@ -52,3 +52,21 @@ describe("ideate", () => {
     }
   });
 });
+
+describe("card export", () => {
+  it("keeps facts and interpretation apart in the Markdown copy", async () => {
+    const { cardToMarkdown } = await import("@/lib/engine/cardText");
+    const { sampleApi } = await import("./helpers");
+    const { wander } = await import("@/lib/engine/wander");
+    const { spark } = await import("@/lib/engine/spark");
+    const api = sampleApi();
+    const r = await wander(api, { seeds: ["concepts-learning"], wander: 0.5, limit: 2 });
+    const card = await spark(api, { seedText: "공부 앱", path: r.discoveries[0].path, treeDistance: r.discoveries[0].treeDistance });
+    expect(card.observed.week).toBeTruthy();
+    expect(card.observed.panel.length).toBeGreaterThan(0);
+    const md = cardToMarkdown(card);
+    expect(md.indexOf("## 관측된 사실")).toBeLessThan(md.indexOf("## 창의적 해석"));
+    expect(md).toContain("검증된 사실 아님");
+    expect(md).toContain("출처: GenRank.com");
+  });
+});

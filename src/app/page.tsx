@@ -79,6 +79,39 @@ export default async function Home() {
           </ol>
         </section>
 
+        <section className="max-w-5xl border-t border-line py-14" aria-labelledby="who">
+          <h2 id="who" className="serif text-2xl">
+            이럴 때 꺼내 쓰세요
+          </h2>
+          <ul className="mt-8 grid gap-8 sm:grid-cols-3">
+            {[
+              {
+                who: "창업 아이디어를 찾는 사람",
+                d: "떠오르는 아이디어가 모두 이미 있는 서비스와 닮아 있을 때. 다른 분야에서 이미 통한 방식을 근거와 함께 빌려 옵니다.",
+                q: "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
+              },
+              {
+                who: "탐구 주제를 고르는 학생",
+                d: "좋아하는 과목 하나로는 주제가 뻔할 때. 두 분야를 이어 보고, 그 연결이 왜 생겼는지를 탐구 질문으로 가져갑니다.",
+                q: "생물의 진화와 소프트웨어를 연결하고 싶어",
+              },
+              {
+                who: "기획자와 창작자",
+                d: "다음 콘텐츠나 공간, 행사의 각도를 찾을 때. 사람들이 AI에게 실제로 묻는 질문에서 출발합니다.",
+                q: "도서관에서 새로운 경험을 만들고 싶어",
+              },
+            ].map((c) => (
+              <li key={c.who}>
+                <h3 className="serif text-xl">{c.who}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{c.d}</p>
+                <Link href={`/explore?q=${encodeURIComponent(c.q)}`} className="mt-3 inline-block text-sm text-amber underline-offset-4 hover:underline">
+                  “{c.q}”로 시작하기
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="max-w-3xl border-t border-line py-14" aria-labelledby="honest">
           <h2 id="honest" className="serif text-2xl">
             지도에 있는 선은 모두 관측된 관계입니다

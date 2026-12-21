@@ -11,6 +11,7 @@ import { Logo } from "./Logo";
 import { ScoreBars } from "./ScoreBars";
 import { SampleBadge } from "./SourceLine";
 import { saveNote } from "./notes";
+import { cardToMarkdown } from "@/lib/engine/cardText";
 import { josa } from "@/lib/engine/josa";
 
 const DIAL = [
@@ -68,11 +69,26 @@ function edgeSentence(e: GEdge, label: (id: string) => string): string {
   return `${a} — ${b}`;
 }
 
-export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery: string; initialSeed?: string; initialW?: number }) {
+type SeedResult = { candidates: SeedCandidate[]; mode: "live" | "sample" };
+
+export function Explorer({
+  initialQuery,
+  initialSeed,
+  initialW,
+  initialSeedResult,
+}: {
+  initialQuery: string;
+  initialSeed?: string;
+  initialW?: number;
+  /** Seed matching done on the server, so the first paint already names the starting field. */
+  initialSeedResult?: SeedResult;
+}) {
   const [query, setQuery] = useState(initialQuery);
   const [draft, setDraft] = useState(initialQuery);
-  const [candidates, setCandidates] = useState<SeedCandidate[]>([]);
-  const [seeds, setSeeds] = useState<string[]>(initialSeed ? [initialSeed] : []);
+  const [candidates, setCandidates] = useState<SeedCandidate[]>(initialSeedResult?.candidates ?? []);
+  const [seeds, setSeeds] = useState<string[]>(
+    initialSeed ? [initialSeed] : initialSeedResult?.candidates[0] ? [initialSeedResult.candidates[0].key] : [],
+  );
   const [w, setW] = useState<number>(initialW ?? 0.5);
   const [res, setRes] = useState<WanderRes | null>(null);
   const [prevTargets, setPrevTargets] = useState<Set<string> | null>(null);
@@ -186,12 +202,12 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
   // Initial seed matching.
   const startedRef = useRef(false);
   const startQuery = useCallback(
-    async (q: string, preferSeed?: string) => {
+    async (q: string, preferSeed?: string, preset?: SeedResult) => {
       setBusy("seed");
       setError(null);
       setCard(null);
       try {
-        const r = await getJSON<{ candidates: SeedCandidate[]; mode: "live" | "sample" }>(`/api/seed?q=${encodeURIComponent(q)}`);
+        const r = preset ?? (await getJSON<SeedResult>(`/api/seed?q=${encodeURIComponent(q)}`));
         setCandidates(r.candidates);
         setMode(r.mode);
         const first = preferSeed && r.candidates.some((c) => c.key === preferSeed) ? preferSeed : preferSeed ?? r.candidates[0]?.key;
@@ -217,8 +233,8 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
   useEffect(() => {
     if (startedRef.current || !initialQuery) return;
     startedRef.current = true;
-    void startQuery(initialQuery, initialSeed);
-  }, [initialQuery, initialSeed, startQuery]);
+    void startQuery(initialQuery, initialSeed, initialSeedResult);
+  }, [initialQuery, initialSeed, initialSeedResult, startQuery]);
 
   const chooseSeed = (key: string) => {
     setSeeds([key]);
@@ -272,7 +288,10 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
   };
 
   const findBridgeTargets = async () => {
-    if (bridgeDraft.trim().length < 2) return;
+    if (bridgeDraft.trim().length < 2) {
+      setError("이어 볼 분야를 두 글자 이상 적어 주세요.");
+      return;
+    }
     setBusy("bridge");
     setError(null);
     try {
@@ -349,7 +368,10 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
           className="order-3 flex w-full items-center gap-2 lg:order-none lg:ml-4 lg:w-auto lg:flex-1"
           onSubmit={(e) => {
             e.preventDefault();
-            if (draft.trim().length < 2) return;
+            if (draft.trim().length < 2) {
+              setError("관심사를 두 글자 이상 적어 주세요.");
+              return;
+            }
             setQuery(draft.trim());
             void startQuery(draft.trim());
           }}
@@ -717,6 +739,15 @@ function CardDialog({
       setMsg(shareUrl());
     }
   };
+  const copyText = async () => {
+    const text = cardToMarkdown(card, shareUrl());
+    try {
+      await navigator.clipboard.writeText(text);
+      setMsg("카드 내용을 텍스트로 복사했습니다.");
+    } catch {
+      setMsg("복사하지 못했습니다. 브라우저의 클립보드 권한을 확인해 주세요.");
+    }
+  };
   const save = () => {
     saveNote({ id: card.id, title: card.title, fields: card.fields, path, url: shareUrl(), savedAt: new Date().toISOString(), sample: card.sample });
     setMsg("별자리 노트에 저장했습니다.");
@@ -746,6 +777,9 @@ function CardDialog({
         </button>
         <button type="button" onClick={copy} className="rounded-lg border border-line px-3 py-2 text-sm">
           공유 링크 복사
+        </button>
+        <button type="button" onClick={copyText} className="rounded-lg border border-line px-3 py-2 text-sm">
+          텍스트로 복사
         </button>
         <button type="button" onClick={download} className="rounded-lg border border-line px-3 py-2 text-sm">
           이미지로 저장

@@ -109,7 +109,7 @@ export function ideate(x: IdeateInput) {
     : `${A} 쪽의 ${josa(p1, "과/와")} ${B} 쪽의 ${josa(pk, "이/가")} 같은 AI 답변에 함께 오릅니다. ${josa(p1, "을/를")} 찾는 사람이 이미 ${pk}에도 닿아 있다는 신호입니다. ${josa(p1, "이/가")} 하는 일에 ${pk}의 ${josa(lens.noun, "을/를")} 더한${seed ? `, "${seed}"를 위한` : ""} ${josa(thing, "을/를")} 생각해 볼 수 있습니다.`;
 
   const problem = lq
-    ? `사람들이 AI에게 "${lq}"라고 물으면 ${josa(p1, "과/와")} ${josa(pk, "이/가")} 함께 답에 오릅니다. 같은 필요가 ${josa(A, "과/와")} ${B}에 걸쳐 있는데, 지금의 답은 각 분야 안에서 따로 나옵니다.`
+    ? `사람들이 AI에게 "${lq}"라고 물으면 ${josa(p1, "과/와")} ${josa(pk, "이/가")} 모두 답에 오릅니다. 같은 필요가 ${josa(A, "과/와")} ${B}에 걸쳐 있는데, 지금의 답은 각 분야 안에서 따로 나옵니다.`
     : qA
       ? `AI에게 "${qA}"라고 묻는 사람은 대개 ${A} 안의 답만 받습니다. ${B} 쪽의 ${josa(lens.noun, "이/가")} 같은 필요를 채울 수 있는지는 아직 탐색되지 않았습니다.`
       : `${A}에 대한 답은 대개 같은 분야 안에서 맴돕니다. ${B} 쪽의 ${josa(lens.noun, "이/가")} 답이 될 수 있는지는 아직 탐색되지 않았습니다.`;
@@ -132,7 +132,7 @@ export function ideate(x: IdeateInput) {
   const dist = x.treeDistance;
   const whyInteresting = [
     `${dist !== undefined ? `분류 체계에서 ${dist}단계 떨어진 ` : ""}두 분야가 ${josa(x.pivots.join(" → "), "을/를")} 거치는 관측된 관계로 이어집니다${x.coAnswers ? ` (함께 언급된 AI 답변 합계 ${x.coAnswers}건)` : ""}.`,
-    lq ? `이 연결은 "${lq}"라는 실제 측정 질문의 답에서 관측되었습니다.` : "",
+    lq ? `두 대상은 "${lq}"라는 실제 측정 질문의 답에 모두 자주 오릅니다.` : "",
     "함께 언급되었다는 사실은 기능이 비슷하거나 인과관계가 있다는 뜻이 아닙니다. 왜 함께 언급되는지가 아이디어의 출발점입니다.",
   ]
     .filter(Boolean)

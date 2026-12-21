@@ -105,3 +105,11 @@ test("unknown page shows a way home", async ({ page }) => {
   expect(r?.status()).toBe(404);
   await expect(page.getByRole("link", { name: "처음 화면으로" })).toBeVisible();
 });
+
+test("a too-short seed explains what to do instead of doing nothing", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("관심사나 고민").fill("a");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("두 글자 이상 적어 주세요.")).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+});
