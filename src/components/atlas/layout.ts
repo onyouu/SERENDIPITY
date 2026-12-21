@@ -89,12 +89,17 @@ function relax(pos: Map<string, Pt>, fixed: Map<string, Pt>): Map<string, Pt> {
         const b = pos.get(ids[j])!;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
+        // Field labels are wide: keep two fields apart by an ellipse (label width × line height).
+        const labels = ids[i].startsWith("category:") && ids[j].startsWith("category:");
+        const rx = labels ? 104 : 30;
+        const ry = labels ? 30 : 30;
+        const e = Math.hypot(dx / rx, dy / ry);
+        if (e >= 1) continue;
         const d = Math.hypot(dx, dy) || 0.01;
-        const min = 30;
-        if (d >= min) continue;
-        const push = (min - d) / 2;
-        const ux = dx / d;
-        const uy = dy / d;
+        const push = labels ? Math.min(40, ((1 - e) * ry) / 2 + 1) : (30 - d) / 2;
+        // Separate labels mostly vertically (along the shorter axis), points radially.
+        const ux = labels ? 0.25 * Math.sign(dx || 1) : dx / d;
+        const uy = labels ? Math.sign(dy || (ids[i] < ids[j] ? 1 : -1)) : dy / d;
         const aFixed = fixed.has(ids[i]) || (a.x === 0 && a.y === 0);
         const bFixed = fixed.has(ids[j]) || (b.x === 0 && b.y === 0);
         if (!aFixed) pos.set(ids[i], { x: a.x - ux * push * (bFixed ? 2 : 1), y: a.y - uy * push * (bFixed ? 2 : 1) });

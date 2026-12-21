@@ -14,7 +14,6 @@
     "eval": "tsx scripts/evaluate.ts"
   },
   "dependencies": {
-    "d3-force": "^3.0.1",
     "html-to-image": "^1.11.13",
     "next": "^16.5.3",
     "react": "^19.3.1",
@@ -25,7 +24,6 @@
   "devDependencies": {
     "@playwright/test": "1.63",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/d3-force": "^3.0.10",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

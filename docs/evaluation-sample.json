@@ -1,8 +1,8 @@
 {
   "mode": "sample",
   "k": 5,
-  "generatedAt": "2026-12-21T03:27:43.795Z",
-  "apiCalls": 68,
+  "generatedAt": "2026-12-21T03:41:03.717Z",
+  "apiCalls": 74,
   "table": [
     {
       "method": "1. 키워드 검색 (/categories?q=)",
@@ -47,12 +47,12 @@
     {
       "method": "3c. Serendipity 예상 밖 (w=1)",
       "results": 25,
-      "diversity": 0.8400000000000001,
+      "diversity": 0.8,
       "newTop": 0.96,
       "dist": 3.92,
       "valid": 1,
       "evidenced": 1,
-      "repeat": 0.32
+      "repeat": 0.24
     }
   ],
   "rows": [
@@ -556,14 +556,15 @@
         ],
         [
           "category:services-libraries",
-          "entity:smp_1t6016r",
+          "entity:smp_1eecvst",
+          "entity:smp_1py1mfw",
           "category:events-exhibitions"
         ]
       ],
       "minAnswers": [
         34,
         4,
-        3
+        6
       ],
       "targetNames": [
         "관광 명소",
@@ -596,7 +597,8 @@
         ],
         [
           "category:services-libraries",
-          "entity:smp_1t6016r",
+          "entity:smp_1eecvst",
+          "entity:smp_1py1mfw",
           "category:events-exhibitions"
         ],
         [
@@ -616,7 +618,7 @@
       "minAnswers": [
         34,
         4,
-        3,
+        6,
         4,
         2
       ],
@@ -653,7 +655,8 @@
         ],
         [
           "category:services-libraries",
-          "entity:smp_1t6016r",
+          "entity:smp_1eecvst",
+          "entity:smp_1py1mfw",
           "category:events-exhibitions"
         ],
         [
@@ -672,7 +675,7 @@
       "minAnswers": [
         34,
         4,
-        3,
+        6,
         4,
         3
       ],
@@ -692,8 +695,8 @@
         "places-attractions",
         "events-exhibitions",
         "activities-social",
-        "products-board-games",
-        "concepts-psychology"
+        "places-museums",
+        "products-board-games"
       ],
       "paths": [
         [
@@ -703,7 +706,8 @@
         ],
         [
           "category:services-libraries",
-          "entity:smp_1t6016r",
+          "entity:smp_1eecvst",
+          "entity:smp_1py1mfw",
           "category:events-exhibitions"
         ],
         [
@@ -714,30 +718,30 @@
         ],
         [
           "category:services-libraries",
-          "entity:smp_1fyrers",
-          "entity:smp_9b2gkb",
-          "category:products-board-games"
+          "entity:smp_1eecvst",
+          "entity:smp_1py1mfw",
+          "category:places-museums"
         ],
         [
           "category:services-libraries",
           "entity:smp_1fyrers",
           "entity:smp_9b2gkb",
-          "category:concepts-psychology"
+          "category:products-board-games"
         ]
       ],
       "minAnswers": [
         34,
-        3,
+        6,
         4,
         4,
-        3
+        4
       ],
       "targetNames": [
         "관광 명소",
         "전시 및 박람회",
         "사교 활동",
-        "보드게임 및 퍼즐",
-        "심리 및 행동"
+        "박물관 및 미술관",
+        "보드게임 및 퍼즐"
       ]
     },
     {
@@ -908,7 +912,7 @@
         "orgs-research",
         "digital-nft",
         "nature-wildlife",
-        "content-documentaries"
+        "places-parks"
       ],
       "paths": [
         [
@@ -936,7 +940,8 @@
         [
           "category:concepts-evolution",
           "entity:smp_19b3yif",
-          "category:content-documentaries"
+          "entity:smp_1davg4x",
+          "category:places-parks"
         ]
       ],
       "minAnswers": [
@@ -944,14 +949,14 @@
         5,
         5,
         10,
-        5
+        12
       ],
       "targetNames": [
         "과학자",
         "연구 기관",
         "NFT 및 디지털 수집품",
         "야생 동물",
-        "다큐멘터리"
+        "국립공원"
       ]
     },
     {
@@ -985,6 +990,7 @@
         [
           "category:services-travel",
           "entity:smp_iwxxq2",
+          "entity:smp_12q9i0e",
           "category:events-festivals"
         ],
         [
@@ -1006,7 +1012,7 @@
         ]
       ],
       "minAnswers": [
-        5,
+        3,
         37,
         3,
         6
@@ -1038,6 +1044,7 @@
         [
           "category:services-travel",
           "entity:smp_iwxxq2",
+          "entity:smp_12q9i0e",
           "category:events-festivals"
         ],
         [
@@ -1060,7 +1067,7 @@
       ],
       "minAnswers": [
         37,
-        5,
+        3,
         6,
         3,
         4
@@ -1093,6 +1100,7 @@
         [
           "category:services-travel",
           "entity:smp_iwxxq2",
+          "entity:smp_12q9i0e",
           "category:events-festivals"
         ],
         [
@@ -1115,7 +1123,7 @@
       ],
       "minAnswers": [
         37,
-        5,
+        3,
         3,
         6,
         4
@@ -1136,7 +1144,7 @@
         "activities-spiritual",
         "events-festivals",
         "places-attractions",
-        "software-wellness",
+        "software-music-streaming",
         "activities-outdoor"
       ],
       "paths": [
@@ -1148,6 +1156,7 @@
         [
           "category:services-travel",
           "entity:smp_iwxxq2",
+          "entity:smp_12q9i0e",
           "category:events-festivals"
         ],
         [
@@ -1157,8 +1166,9 @@
         ],
         [
           "category:services-travel",
-          "entity:smp_6bfrf",
-          "category:software-wellness"
+          "entity:smp_iwxxq2",
+          "entity:smp_12q9i0e",
+          "category:software-music-streaming"
         ],
         [
           "category:services-travel",
@@ -1170,16 +1180,16 @@
       ],
       "minAnswers": [
         37,
-        5,
         3,
-        4,
+        3,
+        3,
         6
       ],
       "targetNames": [
         "영적 및 명상 활동",
         "문화 축제",
         "관광 명소",
-        "명상 및 웰니스 앱",
+        "음악 스트리밍",
         "아웃도어 활동"
       ]
     }

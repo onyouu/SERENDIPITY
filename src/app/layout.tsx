@@ -5,7 +5,10 @@ import "./globals.css";
 const gowun = Gowun_Batang({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-gowun", display: "swap", preload: false });
 const plex = IBM_Plex_Sans_KR({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-plex", display: "swap", preload: false });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://serendipity-genrank.vercel.app";
+// Explicit URL first, then the URL Vercel provides at build time, then local development.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

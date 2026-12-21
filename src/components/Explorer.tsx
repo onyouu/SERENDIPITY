@@ -11,6 +11,7 @@ import { Logo } from "./Logo";
 import { ScoreBars } from "./ScoreBars";
 import { SampleBadge } from "./SourceLine";
 import { saveNote } from "./notes";
+import { josa } from "@/lib/engine/josa";
 
 const DIAL = [
   { v: 0, label: "익숙한 연결", hint: "많이 언급되는 대상을 따라 가까운 분야로" },
@@ -86,6 +87,12 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
   const [bridge, setBridge] = useState<BridgeRes | null>(null);
+  const bridgeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!bridge) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bridgeRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [bridge]);
   const [bridgeDraft, setBridgeDraft] = useState("");
   const [bridgeChoices, setBridgeChoices] = useState<SeedCandidate[]>([]);
   const [card, setCard] = useState<{ card: IdeaCard; path: string[] } | null>(null);
@@ -564,11 +571,11 @@ export function Explorer({ initialQuery, initialSeed, initialW }: { initialQuery
               </div>
             )}
             {bridge && (
-              <div className="mt-3 space-y-3">
+              <div ref={bridgeRef} className="mt-3 scroll-mt-4 space-y-3">
                 {bridge.paths.length === 0 && (
                   <p className="text-sm text-ink-2">
                     관측된 관계만으로는 두 분야가 이어지지 않았습니다.
-                    {bridge.sharedSources.length > 0 && ` 다만 두 분야 모두 ${bridge.sharedSources.map((s) => s.domain).join(", ")}을(를) 인용합니다 (약한 근거).`}
+                    {bridge.sharedSources.length > 0 && ` 다만 두 분야 모두 ${josa(bridge.sharedSources.map((s) => s.domain).join(", "), "을/를")} 인용합니다 (약한 근거).`}
                   </p>
                 )}
                 {bridge.paths.map((p, i) => {
