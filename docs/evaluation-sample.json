@@ -1,0 +1,1187 @@
+{
+  "mode": "sample",
+  "k": 5,
+  "generatedAt": "2026-12-21T03:27:43.795Z",
+  "apiCalls": 68,
+  "table": [
+    {
+      "method": "1. 키워드 검색 (/categories?q=)",
+      "results": 5,
+      "diversity": 0.5333333333333333,
+      "newTop": 0.8,
+      "dist": 3.6,
+      "valid": 0.6,
+      "evidenced": 0.4,
+      "repeat": 0.6
+    },
+    {
+      "method": "2. 그래프 근접도 (PPR, 허브 보정 없음)",
+      "results": 16,
+      "diversity": 0.95,
+      "newTop": 0.875,
+      "dist": 3.75,
+      "valid": 1,
+      "evidenced": 0.9375,
+      "repeat": 0.25
+    },
+    {
+      "method": "3a. Serendipity 익숙한 (w=0)",
+      "results": 25,
+      "diversity": 0.8400000000000001,
+      "newTop": 0.8,
+      "dist": 3.6,
+      "valid": 1,
+      "evidenced": 0.96,
+      "repeat": 0.36
+    },
+    {
+      "method": "3b. Serendipity 균형 (w=0.5)",
+      "results": 25,
+      "diversity": 0.8400000000000001,
+      "newTop": 0.88,
+      "dist": 3.76,
+      "valid": 1,
+      "evidenced": 1,
+      "repeat": 0.4
+    },
+    {
+      "method": "3c. Serendipity 예상 밖 (w=1)",
+      "results": 25,
+      "diversity": 0.8400000000000001,
+      "newTop": 0.96,
+      "dist": 3.92,
+      "valid": 1,
+      "evidenced": 1,
+      "repeat": 0.32
+    }
+  ],
+  "rows": [
+    {
+      "method": "1. 키워드 검색 (/categories?q=)",
+      "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
+      "seed": "concepts-learning",
+      "targets": [
+        "services-study-cafe",
+        "services-travel",
+        "software-ai-music"
+      ],
+      "paths": [
+        [
+          "category:concepts-learning",
+          "entity:smp_1cy1y61",
+          "category:services-study-cafe"
+        ],
+        null,
+        [
+          "category:concepts-learning",
+          "entity:smp_fohfok",
+          "entity:smp_19giag1",
+          "category:software-ai-music"
+        ]
+      ],
+      "minAnswers": [
+        1,
+        null,
+        9
+      ],
+      "targetNames": [
+        "스터디카페 및 독서실",
+        "여행 플랫폼",
+        "AI 음악 생성 도구"
+      ]
+    },
+    {
+      "method": "2. 그래프 근접도 (PPR, 허브 보정 없음)",
+      "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
+      "seed": "concepts-learning",
+      "targets": [
+        "software-productivity",
+        "concepts-psychology",
+        "services-study-cafe"
+      ],
+      "paths": [
+        [
+          "category:concepts-learning",
+          "entity:smp_fohfok",
+          "entity:smp_19giag1",
+          "category:software-productivity"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_rmijq9",
+          "category:concepts-psychology"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_1cy1y61",
+          "category:services-study-cafe"
+        ]
+      ],
+      "minAnswers": [
+        9,
+        28,
+        1
+      ],
+      "targetNames": [
+        "생산성 및 노트 앱",
+        "심리 및 행동",
+        "스터디카페 및 독서실"
+      ]
+    },
+    {
+      "method": "3a. Serendipity 익숙한 (w=0)",
+      "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
+      "seed": "concepts-learning",
+      "targets": [
+        "concepts-psychology",
+        "software-productivity",
+        "software-wellness",
+        "software-ai-music",
+        "services-study-cafe"
+      ],
+      "paths": [
+        [
+          "category:concepts-learning",
+          "entity:smp_rmijq9",
+          "category:concepts-psychology"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_fohfok",
+          "entity:smp_19giag1",
+          "category:software-productivity"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_fohfok",
+          "entity:smp_19giag1",
+          "category:software-wellness"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_fohfok",
+          "entity:smp_19giag1",
+          "category:software-ai-music"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_1cy1y61",
+          "category:services-study-cafe"
+        ]
+      ],
+      "minAnswers": [
+        28,
+        9,
+        9,
+        9,
+        1
+      ],
+      "targetNames": [
+        "심리 및 행동",
+        "생산성 및 노트 앱",
+        "명상 및 웰니스 앱",
+        "AI 음악 생성 도구",
+        "스터디카페 및 독서실"
+      ]
+    },
+    {
+      "method": "3b. Serendipity 균형 (w=0.5)",
+      "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
+      "seed": "concepts-learning",
+      "targets": [
+        "software-productivity",
+        "activities-skills",
+        "concepts-psychology",
+        "software-ai-music",
+        "software-language"
+      ],
+      "paths": [
+        [
+          "category:concepts-learning",
+          "entity:smp_fohfok",
+          "entity:smp_19giag1",
+          "category:software-productivity"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_1cy1y61",
+          "entity:smp_s6ipc0",
+          "category:activities-skills"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_rmijq9",
+          "category:concepts-psychology"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_fohfok",
+          "entity:smp_19giag1",
+          "category:software-ai-music"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_1cy1y61",
+          "entity:smp_s6ipc0",
+          "category:software-language"
+        ]
+      ],
+      "minAnswers": [
+        9,
+        8,
+        28,
+        9,
+        8
+      ],
+      "targetNames": [
+        "생산성 및 노트 앱",
+        "학습 및 스킬 개발",
+        "심리 및 행동",
+        "AI 음악 생성 도구",
+        "외국어 학습 앱"
+      ]
+    },
+    {
+      "method": "3c. Serendipity 예상 밖 (w=1)",
+      "seedText": "혼자 공부하는 학생들을 위한 서비스를 만들고 싶어",
+      "seed": "concepts-learning",
+      "targets": [
+        "activities-skills",
+        "software-productivity",
+        "software-ai-music",
+        "software-language",
+        "concepts-psychology"
+      ],
+      "paths": [
+        [
+          "category:concepts-learning",
+          "entity:smp_1cy1y61",
+          "entity:smp_s6ipc0",
+          "category:activities-skills"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_fohfok",
+          "entity:smp_19giag1",
+          "category:software-productivity"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_fohfok",
+          "entity:smp_19giag1",
+          "category:software-ai-music"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_1cy1y61",
+          "entity:smp_s6ipc0",
+          "category:software-language"
+        ],
+        [
+          "category:concepts-learning",
+          "entity:smp_rmijq9",
+          "category:concepts-psychology"
+        ]
+      ],
+      "minAnswers": [
+        8,
+        9,
+        9,
+        8,
+        28
+      ],
+      "targetNames": [
+        "학습 및 스킬 개발",
+        "생산성 및 노트 앱",
+        "AI 음악 생성 도구",
+        "외국어 학습 앱",
+        "심리 및 행동"
+      ]
+    },
+    {
+      "method": "1. 키워드 검색 (/categories?q=)",
+      "seedText": "음악과 인공지능을 결합하고 싶어",
+      "seed": "software-music-streaming",
+      "targets": [
+        "software-ai-music"
+      ],
+      "paths": [
+        [
+          "category:software-music-streaming",
+          "entity:smp_1i6f6gc",
+          "entity:smp_4ifob3",
+          "category:software-ai-music"
+        ]
+      ],
+      "minAnswers": [
+        3
+      ],
+      "targetNames": [
+        "AI 음악 생성 도구"
+      ]
+    },
+    {
+      "method": "2. 그래프 근접도 (PPR, 허브 보정 없음)",
+      "seedText": "음악과 인공지능을 결합하고 싶어",
+      "seed": "software-music-streaming",
+      "targets": [
+        "people-composers",
+        "content-podcasts",
+        "events-festivals"
+      ],
+      "paths": [
+        [
+          "category:software-music-streaming",
+          "entity:smp_jaoz1d",
+          "category:people-composers"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_1o9uv3",
+          "category:content-podcasts"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_30bhta",
+          "category:events-festivals"
+        ]
+      ],
+      "minAnswers": [
+        5,
+        5,
+        2
+      ],
+      "targetNames": [
+        "작곡가",
+        "팟캐스트",
+        "문화 축제"
+      ]
+    },
+    {
+      "method": "3a. Serendipity 익숙한 (w=0)",
+      "seedText": "음악과 인공지능을 결합하고 싶어",
+      "seed": "software-music-streaming",
+      "targets": [
+        "content-podcasts",
+        "software-ai-music",
+        "people-composers",
+        "events-festivals",
+        "software-wellness"
+      ],
+      "paths": [
+        [
+          "category:software-music-streaming",
+          "entity:smp_1o9uv3",
+          "category:content-podcasts"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_1i6f6gc",
+          "entity:smp_4ifob3",
+          "category:software-ai-music"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_jaoz1d",
+          "category:people-composers"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_30bhta",
+          "category:events-festivals"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_1i6f6gc",
+          "entity:smp_4ifob3",
+          "category:software-wellness"
+        ]
+      ],
+      "minAnswers": [
+        5,
+        3,
+        5,
+        2,
+        3
+      ],
+      "targetNames": [
+        "팟캐스트",
+        "AI 음악 생성 도구",
+        "작곡가",
+        "문화 축제",
+        "명상 및 웰니스 앱"
+      ]
+    },
+    {
+      "method": "3b. Serendipity 균형 (w=0.5)",
+      "seedText": "음악과 인공지능을 결합하고 싶어",
+      "seed": "software-music-streaming",
+      "targets": [
+        "content-podcasts",
+        "people-composers",
+        "software-ai-music",
+        "events-festivals",
+        "people-scientists"
+      ],
+      "paths": [
+        [
+          "category:software-music-streaming",
+          "entity:smp_1o9uv3",
+          "category:content-podcasts"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_jaoz1d",
+          "category:people-composers"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_1i6f6gc",
+          "entity:smp_4ifob3",
+          "category:software-ai-music"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_30bhta",
+          "category:events-festivals"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_1o9uv3",
+          "category:content-podcasts",
+          "entity:smp_ldt649",
+          "category:people-scientists"
+        ]
+      ],
+      "minAnswers": [
+        5,
+        5,
+        3,
+        2,
+        5
+      ],
+      "targetNames": [
+        "팟캐스트",
+        "작곡가",
+        "AI 음악 생성 도구",
+        "문화 축제",
+        "과학자"
+      ]
+    },
+    {
+      "method": "3c. Serendipity 예상 밖 (w=1)",
+      "seedText": "음악과 인공지능을 결합하고 싶어",
+      "seed": "software-music-streaming",
+      "targets": [
+        "content-podcasts",
+        "people-composers",
+        "events-festivals",
+        "concepts-design",
+        "people-scientists"
+      ],
+      "paths": [
+        [
+          "category:software-music-streaming",
+          "entity:smp_1o9uv3",
+          "category:content-podcasts"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_jaoz1d",
+          "category:people-composers"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_30bhta",
+          "category:events-festivals"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_1i6f6gc",
+          "entity:smp_4ifob3",
+          "category:concepts-design"
+        ],
+        [
+          "category:software-music-streaming",
+          "entity:smp_1o9uv3",
+          "category:content-podcasts",
+          "entity:smp_ldt649",
+          "category:people-scientists"
+        ]
+      ],
+      "minAnswers": [
+        5,
+        5,
+        2,
+        2,
+        5
+      ],
+      "targetNames": [
+        "팟캐스트",
+        "작곡가",
+        "문화 축제",
+        "예술 및 디자인 이론",
+        "과학자"
+      ]
+    },
+    {
+      "method": "1. 키워드 검색 (/categories?q=)",
+      "seedText": "도서관에서 새로운 경험을 만들고 싶어",
+      "seed": "services-libraries",
+      "targets": [],
+      "paths": [],
+      "minAnswers": [],
+      "targetNames": []
+    },
+    {
+      "method": "2. 그래프 근접도 (PPR, 허브 보정 없음)",
+      "seedText": "도서관에서 새로운 경험을 만들고 싶어",
+      "seed": "services-libraries",
+      "targets": [
+        "places-attractions",
+        "activities-social",
+        "events-exhibitions"
+      ],
+      "paths": [
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "category:places-attractions"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "entity:smp_9b2gkb",
+          "category:activities-social"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1t6016r",
+          "category:events-exhibitions"
+        ]
+      ],
+      "minAnswers": [
+        34,
+        4,
+        3
+      ],
+      "targetNames": [
+        "관광 명소",
+        "사교 활동",
+        "전시 및 박람회"
+      ]
+    },
+    {
+      "method": "3a. Serendipity 익숙한 (w=0)",
+      "seedText": "도서관에서 새로운 경험을 만들고 싶어",
+      "seed": "services-libraries",
+      "targets": [
+        "places-attractions",
+        "activities-social",
+        "events-exhibitions",
+        "products-board-games",
+        "services-travel"
+      ],
+      "paths": [
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "category:places-attractions"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "entity:smp_9b2gkb",
+          "category:activities-social"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1t6016r",
+          "category:events-exhibitions"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "entity:smp_9b2gkb",
+          "category:products-board-games"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "category:places-attractions",
+          "entity:smp_1kwt6ep",
+          "category:services-travel"
+        ]
+      ],
+      "minAnswers": [
+        34,
+        4,
+        3,
+        4,
+        2
+      ],
+      "targetNames": [
+        "관광 명소",
+        "사교 활동",
+        "전시 및 박람회",
+        "보드게임 및 퍼즐",
+        "여행 플랫폼"
+      ]
+    },
+    {
+      "method": "3b. Serendipity 균형 (w=0.5)",
+      "seedText": "도서관에서 새로운 경험을 만들고 싶어",
+      "seed": "services-libraries",
+      "targets": [
+        "places-attractions",
+        "activities-social",
+        "events-exhibitions",
+        "products-board-games",
+        "concepts-psychology"
+      ],
+      "paths": [
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "category:places-attractions"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "entity:smp_9b2gkb",
+          "category:activities-social"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1t6016r",
+          "category:events-exhibitions"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "entity:smp_9b2gkb",
+          "category:products-board-games"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "entity:smp_9b2gkb",
+          "category:concepts-psychology"
+        ]
+      ],
+      "minAnswers": [
+        34,
+        4,
+        3,
+        4,
+        3
+      ],
+      "targetNames": [
+        "관광 명소",
+        "사교 활동",
+        "전시 및 박람회",
+        "보드게임 및 퍼즐",
+        "심리 및 행동"
+      ]
+    },
+    {
+      "method": "3c. Serendipity 예상 밖 (w=1)",
+      "seedText": "도서관에서 새로운 경험을 만들고 싶어",
+      "seed": "services-libraries",
+      "targets": [
+        "places-attractions",
+        "events-exhibitions",
+        "activities-social",
+        "products-board-games",
+        "concepts-psychology"
+      ],
+      "paths": [
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "category:places-attractions"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1t6016r",
+          "category:events-exhibitions"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "entity:smp_9b2gkb",
+          "category:activities-social"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "entity:smp_9b2gkb",
+          "category:products-board-games"
+        ],
+        [
+          "category:services-libraries",
+          "entity:smp_1fyrers",
+          "entity:smp_9b2gkb",
+          "category:concepts-psychology"
+        ]
+      ],
+      "minAnswers": [
+        34,
+        3,
+        4,
+        4,
+        3
+      ],
+      "targetNames": [
+        "관광 명소",
+        "전시 및 박람회",
+        "사교 활동",
+        "보드게임 및 퍼즐",
+        "심리 및 행동"
+      ]
+    },
+    {
+      "method": "1. 키워드 검색 (/categories?q=)",
+      "seedText": "생물의 진화와 소프트웨어를 연결하고 싶어",
+      "seed": "concepts-evolution",
+      "targets": [],
+      "paths": [],
+      "minAnswers": [],
+      "targetNames": []
+    },
+    {
+      "method": "2. 그래프 근접도 (PPR, 허브 보정 없음)",
+      "seedText": "생물의 진화와 소프트웨어를 연결하고 싶어",
+      "seed": "concepts-evolution",
+      "targets": [
+        "orgs-research",
+        "concepts-design",
+        "people-scientists"
+      ],
+      "paths": [
+        [
+          "category:concepts-evolution",
+          "entity:smp_5j6zmg",
+          "category:orgs-research"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_s78xob",
+          "entity:smp_1kq5hxt",
+          "category:concepts-design"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_19b3yif",
+          "category:people-scientists"
+        ]
+      ],
+      "minAnswers": [
+        5,
+        5,
+        28
+      ],
+      "targetNames": [
+        "연구 기관",
+        "예술 및 디자인 이론",
+        "과학자"
+      ]
+    },
+    {
+      "method": "3a. Serendipity 익숙한 (w=0)",
+      "seedText": "생물의 진화와 소프트웨어를 연결하고 싶어",
+      "seed": "concepts-evolution",
+      "targets": [
+        "people-scientists",
+        "concepts-design",
+        "nature-wildlife",
+        "orgs-research",
+        "digital-nft"
+      ],
+      "paths": [
+        [
+          "category:concepts-evolution",
+          "entity:smp_19b3yif",
+          "category:people-scientists"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_s78xob",
+          "entity:smp_1kq5hxt",
+          "category:concepts-design"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_19b3yif",
+          "entity:smp_9pm9ih",
+          "category:nature-wildlife"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_5j6zmg",
+          "category:orgs-research"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_s78xob",
+          "entity:smp_1kq5hxt",
+          "category:digital-nft"
+        ]
+      ],
+      "minAnswers": [
+        28,
+        5,
+        10,
+        5,
+        5
+      ],
+      "targetNames": [
+        "과학자",
+        "예술 및 디자인 이론",
+        "야생 동물",
+        "연구 기관",
+        "NFT 및 디지털 수집품"
+      ]
+    },
+    {
+      "method": "3b. Serendipity 균형 (w=0.5)",
+      "seedText": "생물의 진화와 소프트웨어를 연결하고 싶어",
+      "seed": "concepts-evolution",
+      "targets": [
+        "people-scientists",
+        "orgs-research",
+        "nature-wildlife",
+        "concepts-design",
+        "digital-nft"
+      ],
+      "paths": [
+        [
+          "category:concepts-evolution",
+          "entity:smp_19b3yif",
+          "category:people-scientists"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_5j6zmg",
+          "category:orgs-research"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_19b3yif",
+          "entity:smp_9pm9ih",
+          "category:nature-wildlife"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_s78xob",
+          "entity:smp_1kq5hxt",
+          "category:concepts-design"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_s78xob",
+          "entity:smp_1kq5hxt",
+          "category:digital-nft"
+        ]
+      ],
+      "minAnswers": [
+        28,
+        5,
+        10,
+        5,
+        5
+      ],
+      "targetNames": [
+        "과학자",
+        "연구 기관",
+        "야생 동물",
+        "예술 및 디자인 이론",
+        "NFT 및 디지털 수집품"
+      ]
+    },
+    {
+      "method": "3c. Serendipity 예상 밖 (w=1)",
+      "seedText": "생물의 진화와 소프트웨어를 연결하고 싶어",
+      "seed": "concepts-evolution",
+      "targets": [
+        "people-scientists",
+        "orgs-research",
+        "digital-nft",
+        "nature-wildlife",
+        "content-documentaries"
+      ],
+      "paths": [
+        [
+          "category:concepts-evolution",
+          "entity:smp_19b3yif",
+          "category:people-scientists"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_5j6zmg",
+          "category:orgs-research"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_s78xob",
+          "entity:smp_1kq5hxt",
+          "category:digital-nft"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_19b3yif",
+          "entity:smp_9pm9ih",
+          "category:nature-wildlife"
+        ],
+        [
+          "category:concepts-evolution",
+          "entity:smp_19b3yif",
+          "category:content-documentaries"
+        ]
+      ],
+      "minAnswers": [
+        28,
+        5,
+        5,
+        10,
+        5
+      ],
+      "targetNames": [
+        "과학자",
+        "연구 기관",
+        "NFT 및 디지털 수집품",
+        "야생 동물",
+        "다큐멘터리"
+      ]
+    },
+    {
+      "method": "1. 키워드 검색 (/categories?q=)",
+      "seedText": "새로운 형태의 여행 서비스를 만들고 싶어",
+      "seed": "services-travel",
+      "targets": [
+        "software-ai-music"
+      ],
+      "paths": [
+        null
+      ],
+      "minAnswers": [
+        null
+      ],
+      "targetNames": [
+        "AI 음악 생성 도구"
+      ]
+    },
+    {
+      "method": "2. 그래프 근접도 (PPR, 허브 보정 없음)",
+      "seedText": "새로운 형태의 여행 서비스를 만들고 싶어",
+      "seed": "services-travel",
+      "targets": [
+        "events-festivals",
+        "activities-spiritual",
+        "places-attractions",
+        "activities-outdoor"
+      ],
+      "paths": [
+        [
+          "category:services-travel",
+          "entity:smp_iwxxq2",
+          "category:events-festivals"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:activities-spiritual"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_oz7cft",
+          "category:places-attractions"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:activities-spiritual",
+          "entity:smp_uefnv7",
+          "category:activities-outdoor"
+        ]
+      ],
+      "minAnswers": [
+        5,
+        37,
+        3,
+        6
+      ],
+      "targetNames": [
+        "문화 축제",
+        "영적 및 명상 활동",
+        "관광 명소",
+        "아웃도어 활동"
+      ]
+    },
+    {
+      "method": "3a. Serendipity 익숙한 (w=0)",
+      "seedText": "새로운 형태의 여행 서비스를 만들고 싶어",
+      "seed": "services-travel",
+      "targets": [
+        "activities-spiritual",
+        "events-festivals",
+        "activities-outdoor",
+        "places-attractions",
+        "software-wellness"
+      ],
+      "paths": [
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:activities-spiritual"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_iwxxq2",
+          "category:events-festivals"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:activities-spiritual",
+          "entity:smp_uefnv7",
+          "category:activities-outdoor"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_oz7cft",
+          "category:places-attractions"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:software-wellness"
+        ]
+      ],
+      "minAnswers": [
+        37,
+        5,
+        6,
+        3,
+        4
+      ],
+      "targetNames": [
+        "영적 및 명상 활동",
+        "문화 축제",
+        "아웃도어 활동",
+        "관광 명소",
+        "명상 및 웰니스 앱"
+      ]
+    },
+    {
+      "method": "3b. Serendipity 균형 (w=0.5)",
+      "seedText": "새로운 형태의 여행 서비스를 만들고 싶어",
+      "seed": "services-travel",
+      "targets": [
+        "activities-spiritual",
+        "events-festivals",
+        "places-attractions",
+        "activities-outdoor",
+        "software-wellness"
+      ],
+      "paths": [
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:activities-spiritual"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_iwxxq2",
+          "category:events-festivals"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_oz7cft",
+          "category:places-attractions"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:activities-spiritual",
+          "entity:smp_uefnv7",
+          "category:activities-outdoor"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:software-wellness"
+        ]
+      ],
+      "minAnswers": [
+        37,
+        5,
+        3,
+        6,
+        4
+      ],
+      "targetNames": [
+        "영적 및 명상 활동",
+        "문화 축제",
+        "관광 명소",
+        "아웃도어 활동",
+        "명상 및 웰니스 앱"
+      ]
+    },
+    {
+      "method": "3c. Serendipity 예상 밖 (w=1)",
+      "seedText": "새로운 형태의 여행 서비스를 만들고 싶어",
+      "seed": "services-travel",
+      "targets": [
+        "activities-spiritual",
+        "events-festivals",
+        "places-attractions",
+        "software-wellness",
+        "activities-outdoor"
+      ],
+      "paths": [
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:activities-spiritual"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_iwxxq2",
+          "category:events-festivals"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_oz7cft",
+          "category:places-attractions"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:software-wellness"
+        ],
+        [
+          "category:services-travel",
+          "entity:smp_6bfrf",
+          "category:activities-spiritual",
+          "entity:smp_uefnv7",
+          "category:activities-outdoor"
+        ]
+      ],
+      "minAnswers": [
+        37,
+        5,
+        3,
+        4,
+        6
+      ],
+      "targetNames": [
+        "영적 및 명상 활동",
+        "문화 축제",
+        "관광 명소",
+        "명상 및 웰니스 앱",
+        "아웃도어 활동"
+      ]
+    }
+  ]
+}

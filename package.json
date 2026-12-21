@@ -1,0 +1,38 @@
+{
+  "name": "serendipity",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Discover what you didn't know you were looking for — a creative exploration engine over GenRank.com AI answer data.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "eval": "tsx scripts/evaluate.ts"
+  },
+  "dependencies": {
+    "d3-force": "^3.0.1",
+    "html-to-image": "^1.11.13",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/d3-force": "^3.0.10",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
