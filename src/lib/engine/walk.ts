@@ -1,118 +1,79 @@
-import type { GraphStore } from "./graph";
-import type { EdgeType, GEdge } from "./types";
+import type { Atlas } from "../atlas/atlas";
+import type { AtlasThing } from "../atlas/types";
 
-/** Only relations observed in AI answers carry relevance; taxonomy and sources do not. */
-export const WALK_TYPES: EdgeType[] = ["RANKED_IN", "CO_MENTIONED_WITH"];
+/** Saturating transform: counts → (0, 1). k is the count that reaches about 63%. */
+export const sat = (n: number, k: number) => 1 - Math.exp(-Math.max(0, n) / k);
 
-/**
- * Personalized PageRank (random walk with restart) over observed relations.
- * restart: node ids the walker jumps back to (the seed categories).
- * hubCorrection in [0,1]: 0 = classic PPR; 1 = scores divided by sqrt(degree),
- * which stops famous hubs from absorbing all the probability mass.
- */
-export function personalizedPageRank(
-  g: GraphStore,
-  restart: string[],
-  opts: { damping?: number; iterations?: number; hubCorrection?: number } = {},
-): Map<string, number> {
-  const damping = opts.damping ?? 0.85;
-  const iterations = opts.iterations ?? 40;
-  const ids = [...g.nodes.values()].filter((n) => n.kind === "entity" || n.kind === "category").map((n) => n.id);
-  const index = new Map(ids.map((id, i) => [id, i]));
-  const out: Array<Array<[number, number]>> = ids.map(() => []);
-  for (const e of g.edges.values()) {
-    if (!WALK_TYPES.includes(e.type)) continue;
-    const s = index.get(e.source);
-    const t = index.get(e.target);
-    if (s === undefined || t === undefined) continue;
-    out[s].push([t, e.weight]);
-    out[t].push([s, e.weight]);
-  }
-  const totals = out.map((l) => l.reduce((a, [, w]) => a + w, 0));
-  const seeds = restart.map((r) => index.get(r)).filter((x): x is number => x !== undefined);
-  const r = new Float64Array(ids.length);
-  for (const s of seeds) r[s] = 1 / seeds.length;
-  let p = Float64Array.from(r);
-  for (let it = 0; it < iterations; it++) {
-    const next = new Float64Array(ids.length);
-    let dangling = 0;
-    for (let i = 0; i < ids.length; i++) {
-      if (p[i] === 0) continue;
-      if (totals[i] === 0) {
-        dangling += p[i];
-        continue;
-      }
-      for (const [j, w] of out[i]) next[j] += (damping * p[i] * w) / totals[i];
-    }
-    for (let i = 0; i < ids.length; i++) next[i] += (1 - damping) * r[i] + damping * dangling * r[i];
-    p = next;
-  }
-  const hc = opts.hubCorrection ?? 0;
-  const res = new Map<string, number>();
-  ids.forEach((id, i) => {
-    const deg = Math.max(1, out[i].length);
-    res.set(id, p[i] / Math.pow(deg, 0.5 * hc));
-  });
-  return res;
+/** How firmly a thing stands in a field: many answers and a high rank. (0, 1] */
+export function footing(rank: number, answers: number): number {
+  return Math.max(1e-3, sat(answers, 8) * (1 - (0.5 * Math.min(99, rank - 1)) / 100));
 }
 
-export interface FoundPath {
-  nodes: string[];
-  edges: GEdge[];
+/** 1 for a thing ranked in exactly two fields, falling for platforms ranked nearly everywhere. */
+export const hubOf = (t: AtlasThing) => 1 / (1 + Math.log(Math.max(1, Object.keys(t.in).length - 1)));
+
+/** 1 for two fields tied by a single name, falling as they share more. */
+export const rarity = (atlas: Atlas, a: string, b: string, strength = 1) => Math.pow(Math.max(1, atlas.shared(a, b)), -0.5 * strength);
+
+export interface Hop {
+  from: string;
+  via: string;
+  to: string;
+}
+export interface Route {
+  hops: Hop[];
   cost: number;
 }
 
+export interface RouteOptions {
+  /** most crossings a route may take */
+  max: number;
+  /** 0 ignores how widely a thing is ranked, 1 avoids platforms */
+  avoidHubs: number;
+  /** the first crossing has to use one of these things */
+  firstVia?: Set<string>;
+  avoidVia?: Set<string>;
+}
+
 /**
- * Strongest path (Dijkstra on -ln(weight)) from any source to target over observed relations,
- * at most maxHops edges. Category nodes other than the endpoints are allowed as pivots
- * (A -> entity -> C <- entity -> B), entities are the usual pivots.
+ * Best route from one field to every other field for each number of crossings.
+ * A crossing goes field → thing → field where the thing is ranked in both. Cost is −ln of the
+ * footing on both sides, so the cheapest route is the best evidenced one, not the shortest.
+ * A route never visits a field twice and never uses a thing twice.
  */
-export function strongestPath(
-  g: GraphStore,
-  sources: string[],
-  target: string,
-  opts: { maxHops?: number; avoid?: Set<string> } = {},
-): FoundPath | null {
-  const maxHops = opts.maxHops ?? 4;
-  const dist = new Map<string, number>();
-  const hops = new Map<string, number>();
-  const prev = new Map<string, { node: string; edge: GEdge }>();
-  const queue: Array<[number, string]> = [];
-  for (const s of sources) {
-    dist.set(s, 0);
-    hops.set(s, 0);
-    queue.push([0, s]);
-  }
-  const done = new Set<string>();
-  while (queue.length) {
-    queue.sort((a, b) => a[0] - b[0]);
-    const [d, u] = queue.shift()!;
-    if (done.has(u)) continue;
-    done.add(u);
-    if (u === target) break;
-    if ((hops.get(u) ?? 0) >= maxHops) continue;
-    for (const e of g.edgesOf(u)) {
-      if (!WALK_TYPES.includes(e.type)) continue;
-      const v = e.source === u ? e.target : e.source;
-      if (opts.avoid?.has(v) && v !== target) continue;
-      const nd = d - Math.log(Math.max(1e-6, e.weight));
-      if (nd < (dist.get(v) ?? Infinity)) {
-        dist.set(v, nd);
-        hops.set(v, (hops.get(u) ?? 0) + 1);
-        prev.set(v, { node: u, edge: e });
-        queue.push([nd, v]);
+export function routesFrom(atlas: Atlas, start: string, o: RouteOptions): Array<Map<string, Route>> {
+  const layers: Array<Map<string, Route>> = [new Map([[start, { hops: [], cost: 0 }]])];
+  for (let n = 1; n <= o.max; n++) {
+    const next = new Map<string, Route>();
+    for (const [field, route] of layers[n - 1]) {
+      const been = new Set([start, ...route.hops.map((h) => h.to)]);
+      const used = new Set(route.hops.map((h) => h.via));
+      for (const { id, thing } of atlas.crossings(field)) {
+        if (used.has(id) || o.avoidVia?.has(id) || (n === 1 && o.firstVia && !o.firstVia.has(id))) continue;
+        const here = footing(...thing.in[field]);
+        const hub = Math.pow(hubOf(thing), 0.5 + o.avoidHubs);
+        for (const [to, place] of Object.entries(thing.in)) {
+          if (been.has(to)) continue;
+          // A step into a sibling field (K-pop → pop) is allowed but costs more than one into another area.
+          // So does the busiest transfer: with avoidHubs, a tie that few names make is preferred.
+          const reach = (0.6 + 0.4 * atlas.tax.novelty(field, to)) * rarity(atlas, field, to, o.avoidHubs);
+          const cost = route.cost - Math.log(Math.sqrt(here * footing(...place)) * hub * reach);
+          const known = next.get(to);
+          if (!known || cost < known.cost) next.set(to, { hops: [...route.hops, { from: field, via: id, to }], cost });
+        }
       }
     }
+    layers.push(next);
   }
-  if (!dist.has(target) || sources.includes(target)) return null;
-  const nodes = [target];
-  const edges: GEdge[] = [];
-  let cur = target;
-  while (prev.has(cur)) {
-    const p = prev.get(cur)!;
-    edges.unshift(p.edge);
-    nodes.unshift(p.node);
-    cur = p.node;
+  return layers;
+}
+
+/** Cheapest route to one field over all allowed lengths. */
+export function bestRoute(layers: Array<Map<string, Route>>, to: string, min = 1): Route | null {
+  let best: Route | null = null;
+  for (let n = min; n < layers.length; n++) {
+    const r = layers[n].get(to);
+    if (r && (!best || r.cost < best.cost)) best = r;
   }
-  return { nodes, edges, cost: dist.get(target)! };
+  return best;
 }

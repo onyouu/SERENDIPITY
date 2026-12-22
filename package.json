@@ -2,7 +2,7 @@
   "name": "serendipity",
   "version": "1.0.0",
   "private": true,
-  "description": "Discover what you didn't know you were looking for — a creative exploration engine over GenRank.com AI answer data.",
+  "description": "Discover what you didn't know you were looking for — a transfer map between the fields GenRank.com ranks from AI answers.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
@@ -11,10 +11,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "eval": "tsx scripts/evaluate.ts"
+    "atlas": "tsx scripts/build-atlas.ts",
+    "plan": "tsx scripts/plan-map.ts"
   },
   "dependencies": {
-    "html-to-image": "^1.11.13",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

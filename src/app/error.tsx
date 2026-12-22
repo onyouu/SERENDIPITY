@@ -2,13 +2,17 @@
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
-    <main className="grid min-h-dvh place-items-center px-6 text-center">
-      <div>
-        <p className="serif text-3xl">지도를 그리다 멈췄습니다</p>
-        <p className="mt-3 text-ink-2">잠시 뒤 다시 시도해 주세요. 문제가 계속되면 GenRank.com API가 응답하지 않는 중일 수 있습니다.</p>
-        <button type="button" onClick={reset} className="mt-6 rounded-lg bg-amber px-4 py-2 font-semibold text-space">
+    <main className="mx-auto max-w-xl px-5 py-20">
+      <h1 className="text-2xl font-bold">화면을 열지 못했습니다</h1>
+      <p className="mt-3 text-ink-2">다시 시도해도 같으면 처음 화면에서 시작해 주세요.</p>
+      <div className="mt-6 flex gap-3">
+        <button type="button" onClick={reset} className="bg-ink px-5 py-2.5 font-bold text-white">
           다시 시도
         </button>
+        {/* A full page load, because the client state is what failed. */}
+        <a href="/" className="border-2 border-ink px-5 py-2 font-bold">
+          처음 화면으로
+        </a>
       </div>
     </main>
   );

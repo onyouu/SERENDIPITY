@@ -1,47 +1,26 @@
-# 배포와 시연 영상
+# 배포와 매주 갱신
 
-## 1. Vercel 배포 (저장소 주인이 직접)
+## Vercel
 
-복제(clone)가 아니라 **이 저장소를 그대로 가져오기(import)** 해야 제출 커밋 URL이 `onyouu/SERENDIPITY`에 남습니다.
+1. 저장소를 Vercel에 연결합니다. 빌드 설정은 바꾸지 않습니다.
+2. Project Settings → Environment Variables에 `GENRANK_API_KEY`를 넣고 다시 배포합니다.
 
-1. https://vercel.com/new/import?s=https://github.com/onyouu/SERENDIPITY 를 엽니다. GitHub 계정으로 로그인하고, 저장소 접근을 묻으면 `SERENDIPITY`만 허용합니다.
-2. Framework Preset은 Next.js로 자동 인식됩니다. 빌드 설정은 바꾸지 않습니다.
-3. **Environment Variables**에 두 개를 넣습니다.
-   - `GENRANK_API_KEY` = 발급받은 `grk_…` 키 (서버에서만 쓰이며 브라우저로 나가지 않습니다)
-   - `GENRANK_LANGUAGE` = `ko`
-4. Deploy를 누릅니다. 끝나면 `https://<프로젝트>.vercel.app` 주소가 생깁니다.
-5. 그 주소를 `NEXT_PUBLIC_SITE_URL`에도 넣고 Redeploy 하면 공유 이미지 주소가 정확해집니다. (넣지 않아도 Vercel 기본 주소를 씁니다.)
+지도(`data/atlas.json`)는 저장소에 들어 있어 키가 없어도 실제 데이터로 움직입니다. 키가 있으면 세 가지가 더해집니다.
 
-확인: 화면 아래의 데이터 표시가 "샘플 데이터"가 아니라 GenRank 주차로 바뀌면 실제 API를 쓰는 중입니다.
+- 미리 읽지 않은 노선을 열 때 역을 바로 불러오기
+- 역의 측정값에서 보는 최근 순위 흐름
+- 지도에 없는 이름이나 별명 찾기 (예: BTS)
 
-## 2. 실제 데이터 확인
+공유 이미지의 주소는 Vercel이 정한 배포 주소를 씁니다. 다른 도메인을 쓰면 `NEXT_PUBLIC_SITE_URL`에 적습니다.
+
+## 매주 갱신
+
+`.github/workflows/atlas.yml`이 월요일과 수요일 새벽에 새 순위가 나왔는지 봅니다. 새 주가 있거나 지난번에 다 읽지 못했으면 모든 분야를 약 500번 호출해 지도를 다시 만들고, 테스트와 빌드가 통과하면 커밋합니다. 그러면 Vercel이 새로 배포합니다.
+
+저장소의 Settings → Secrets and variables → Actions에 `GENRANK_API_KEY`를 넣어야 돌아갑니다. 바로 돌려 보려면 Actions → Weekly atlas → Run workflow를 누릅니다.
+
+직접 돌릴 때는 이렇게 합니다. 분당 30회 한도를 지키느라 18분쯤 걸리고, 멈추면 이어서 합니다.
 
 ```bash
-GENRANK_API_KEY=grk_... npm run eval   # docs/evaluation-live.json 생성
+GENRANK_API_KEY=grk_... npm run atlas && npm run plan
 ```
-
-## 3. 시연 영상 다시 찍기
-
-```bash
-BASE_URL=https://<배포 주소> node scripts/record-demo.cjs
-ffmpeg -i demo-video/*.webm -c:v libx264 -pix_fmt yuv420p -crf 20 serendipity-demo.mp4
-```
-
-실제 색인에 없는 분야명이면 `SEED`, `BRIDGE` 환경변수로 바꿉니다.
-
-## 4. YouTube 업로드 (계정 주인이 직접)
-
-- 공개 범위: **공개** 또는 **일부 공개** (심사위원이 로그인 없이 볼 수 있어야 함)
-- 제목: `Serendipity — 찾고 있던 것 너머의 가능성을 발견하다 | GenRank 공모전 2027 개발 부문`
-- 설명:
-
-```
-관심사 한 문장에서 출발해, AI 답변 속에서 실제로 측정된 관계만 따라 먼 분야까지 걸어가고, 두 분야를 잇는 다리를 찾아 아이디어 카드로 만드는 탐험 도구입니다.
-
-서비스: <배포 주소>
-코드: https://github.com/onyouu/SERENDIPITY
-데이터 출처: GenRank.com
-화면 자막과 녹화는 Playwright로 자동 생성했고, 음악은 쓰지 않았습니다.
-```
-
-- 썸네일: `docs/images/video-thumbnail.png`
