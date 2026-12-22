@@ -23,6 +23,12 @@ describe("building the atlas", () => {
     expect(r.fields.p.top).toBeUndefined();
     expect(r.window).toEqual({ from: "2026-11-29", to: "2026-12-20" });
   });
+  it("has every category GenRank.com asks about, read or not", () => {
+    const more = { categories: [...categories.categories, { key: "c", name_ko: "C", level: 2, parent_key: "p", questions: 3 }, { key: "d", name_ko: "D", level: 2, parent_key: "p", questions: 0 }] };
+    const r = buildAtlas({ ...base, categories: more, graphs: [a] });
+    expect(Object.keys(r.fields).sort()).toEqual(["a", "c", "p"]);
+    expect(r.fields.c.top).toBeUndefined();
+  });
   it("puts names that come in pairs before names that are merely famous", () => {
     const g = graph("a", [node("me", 1, 10), node("star", 2, 400), node("twin", 3, 10)], [{ a: "me", b: "star", answers: 9 }, { a: "me", b: "twin", answers: 8 }]);
     expect(buildAtlas({ ...base, graphs: [g] }).things.me.near.a.map((n) => n[1])).toEqual(["twin", "star"]);

@@ -9,7 +9,7 @@ type P = { params: Promise<{ at?: string[] }> };
 // The discovery of the day changes at midnight in Korea.
 export const revalidate = 1800;
 
-// The first two levels and every line are built ahead; stations and paths on their first visit.
+// The first two levels and every line that was read ahead are built now; the rest on their first visit.
 export const generateStaticParams = () => [
   { at: [] },
   ...Object.keys(plans).filter((k) => !getAtlas().isField(k)).map((k) => ({ at: ["area", k] })),

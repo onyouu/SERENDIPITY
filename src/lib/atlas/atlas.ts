@@ -14,8 +14,10 @@ export class Atlas {
   private byField = new Map<string, Crossing[]>();
   private bySlug = new Map<string, string>();
   private pairs = new Map<string, number>();
+  private parents: Set<string | null>;
 
   constructor(readonly data: AtlasData) {
+    this.parents = new Set(Object.values(data.fields).map((f) => f.parent));
     this.tax = new Taxonomy({
       categories: Object.entries(data.fields).map(([key, f]) => ({ key, name_ko: f.ko, level: f.level, parent_key: f.parent })),
     });
@@ -35,9 +37,18 @@ export class Atlas {
     return this.data.week;
   }
 
-  /** Fields whose ranking was read, i.e. every place one can stand on. */
+  /** Lines whose ranking was read ahead. The others are read when somebody opens them. */
   fieldKeys(): string[] {
     return Object.keys(this.data.fields).filter((k) => this.data.fields[k].top);
+  }
+
+  /** Smallest unit of the tree, whether or not its ranking was read ahead. */
+  isLine(key: string) {
+    return Object.hasOwn(this.data.fields, key) && !this.parents.has(key);
+  }
+
+  lineKeys(): string[] {
+    return Object.keys(this.data.fields).filter((k) => this.isLine(k));
   }
 
   isField(key: string) {
@@ -48,7 +59,7 @@ export class Atlas {
     return this.data.fields[key]?.ko ?? key;
   }
 
-  /** Parts of the tree directly below a key; the twelve areas for null. Only parts that lead to a field that was read. */
+  /** Parts of the tree directly below a key; the twelve areas for null. */
   children(key: string | null): string[] {
     return Object.keys(this.data.fields).filter((k) => this.data.fields[k].parent === key);
   }
@@ -57,7 +68,7 @@ export class Atlas {
   parts(key: string | null): string[] {
     return this.children(key).map((k) => {
       let at = k;
-      while (!this.isField(at) && this.children(at).length === 1) at = this.children(at)[0];
+      while (this.children(at).length === 1) at = this.children(at)[0];
       return at;
     });
   }

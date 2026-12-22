@@ -1,6 +1,5 @@
 import type { GenRankClient } from "./client";
 import {
-  CategoriesResponse,
   CategoryGraphResponse,
   EntityOverviewResponse,
   EntitySearchResponse,
@@ -14,7 +13,6 @@ export const LANGUAGE = "ko" as const;
 export function createApi(client: GenRankClient) {
   return {
     usage: () => client.usage,
-    categories: () => client.get("/categories", { language: LANGUAGE, limit: 1000 }, CategoriesResponse),
     /** The widest view of a field: its 100 best ranked things and who is named with whom. */
     fieldNetwork: (key: string) =>
       client.get(`/categories/${encodeURIComponent(key)}/graph`, { language: LANGUAGE, nodes: 100, min_answers: 2, domains: 5 }, CategoryGraphResponse),

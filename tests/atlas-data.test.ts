@@ -19,10 +19,11 @@ const levels = () => [at(), ...areas.map((k) => at("area", k))];
 
 describe("the committed atlas", () => {
   it("is large enough to travel on, and far from the whole index", () => {
+    expect(atlas.lineKeys().length).toBeGreaterThan(450);
     expect(atlas.fieldKeys().length).toBeGreaterThan(200);
     const things = Object.values(atlas.data.things);
     expect(things.filter((t) => Object.keys(t.in).length > 1).length).toBeGreaterThan(700);
-    expect(things.length).toBeLessThan(8000);
+    expect(things.length).toBeLessThan(10000);
   });
   it("only names fields it has", () => {
     for (const t of Object.values(atlas.data.things)) for (const f of Object.keys(t.in)) expect(atlas.isField(f)).toBe(true);
@@ -34,7 +35,7 @@ describe("maps of the committed atlas", () => {
     const missing = levels().flatMap((v) => v.lines.map((l) => l.at!)).filter((a) => !at(...a.split("/").filter(Boolean)));
     expect(missing).toEqual([]);
     const reached = new Set(levels().flatMap((v) => v.lines.map((l) => l.at)));
-    expect(atlas.fieldKeys().filter((k) => !reached.has(`/line/${k}`))).toEqual([]);
+    expect(atlas.lineKeys().filter((k) => !reached.has(`/line/${k}`))).toEqual([]);
   });
   it("puts a transfer only where its lines cross, and only when the name is in both", () => {
     for (const v of levels()) {
@@ -53,8 +54,8 @@ describe("maps of the committed atlas", () => {
       });
     }
   });
-  it("shows a map, not a net: no level draws more than sixty stations", () => {
-    for (const v of levels()) expect(v.stops.length, v.at).toBeLessThan(60);
+  it("shows a map, not a net: no level draws more than seventy stations", () => {
+    for (const v of levels()) expect(v.stops.length, v.at).toBeLessThan(70);
     expect(at().stops.length).toBeGreaterThan(18);
   });
   it("no name covers another at any zoom", () => {

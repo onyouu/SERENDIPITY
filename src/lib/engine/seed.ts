@@ -15,7 +15,7 @@ const squash = (s: string) => s.toLowerCase().replace(/[\s·,.()'"“”‘’\-
 export function matchSeed(atlas: Atlas, text: string, limit = 8): SeedCandidate[] {
   const found = new Map<string, SeedCandidate>();
   const add = (key: string, score: number, reason: string, via?: string) => {
-    if (!atlas.isField(key)) return;
+    if (!atlas.isLine(key)) return;
     const exits = atlas.crossings(key).length;
     const c = found.get(key);
     if (!c) found.set(key, { key, label: atlas.fieldName(key), score, reason, via, exits });
@@ -54,7 +54,7 @@ export function matchSeed(atlas: Atlas, text: string, limit = 8): SeedCandidate[
   // A word that names a thing is not also read as a common noun (아이유 is not 아이).
   const namedThing = [...found.values()].some((c) => c.score >= 3);
   const kws = namedThing ? [] : keywords(text);
-  for (const key of atlas.fieldKeys()) {
+  for (const key of atlas.lineKeys()) {
     const name = atlas.fieldName(key);
     const flat = name.toLowerCase();
     const area = atlas.fieldName(atlas.data.fields[key].parent ?? key).toLowerCase();
@@ -77,7 +77,9 @@ export function matchSeed(atlas: Atlas, text: string, limit = 8): SeedCandidate[
     add(key, 2 * total, `분야 이름과 맞는 말: ${parts.map((p) => p.word).join(", ")}`);
   }
 
+  // What a line leads to is unknown until it is read, so one that was not read is not marked down.
+  const open = (c: SeedCandidate) => c.exits > 0 || !atlas.isField(c.key);
   return [...found.values()]
-    .sort((a, b) => Number(b.exits > 0) - Number(a.exits > 0) || b.score - a.score || b.exits - a.exits)
+    .sort((a, b) => Number(open(b)) - Number(open(a)) || b.score - a.score || b.exits - a.exits)
     .slice(0, limit);
 }

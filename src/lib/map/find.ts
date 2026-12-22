@@ -52,7 +52,7 @@ export async function askGenRank(atlas: Atlas, api: Api, text: string): Promise<
     if ((e.match?.score ?? 0) < 0.5 || e.match?.kind === "semantic") continue;
     const t = atlas.thing(e.id);
     if (t) stations.push({ name: t.name, slug: t.slug, at: stationAt(t.slug), fields: fieldsOf(atlas, t.in) });
-    for (const c of e.categories ?? []) if (atlas.isField(c.key)) lines.set(c.key, fieldTag(atlas, c.key));
+    for (const c of e.categories ?? []) if (atlas.isLine(c.key)) lines.set(c.key, fieldTag(atlas, c.key));
   }
   return { stations: stations.slice(0, 6), lines: [...lines.values()].slice(0, 4), near: true };
 }

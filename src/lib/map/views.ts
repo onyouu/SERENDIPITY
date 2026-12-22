@@ -14,7 +14,7 @@ export type Plans = Record<string, Plan>;
 
 export const stationAt = (slug: string) => `/station/${encodeURIComponent(slug)}`;
 export const pathAt = (slugs: string[]) => `/path/${slugs.map(encodeURIComponent).join("/")}`;
-export const partAt = (atlas: Atlas, key: string) => (atlas.isField(key) ? `/line/${key}` : `/area/${key}`);
+export const partAt = (atlas: Atlas, key: string) => (atlas.isLine(key) ? `/line/${key}` : `/area/${key}`);
 
 const lists = new WeakMap<Atlas, Map<string, string>>();
 /** Slug → id of everything that has a station of its own. */
@@ -35,7 +35,7 @@ export function viewAt(atlas: Atlas, plans: Plans, path: string[], day: string):
   const [kind, a] = path;
   if (!kind) return world(atlas, day);
   if (kind === "area" && path.length === 2 && Object.hasOwn(plans, a) && !atlas.isField(a)) return area(atlas, plans[a], a);
-  if (kind === "line" && path.length === 2 && atlas.isField(a)) return line(atlas, a);
+  if (kind === "line" && path.length === 2 && atlas.isLine(a)) return atlas.isField(a) ? line(atlas, a) : bare(atlas, a, "이 노선의 역은 GenRank.com에서 바로 불러옵니다. 지금은 불러올 수 없습니다. 잠시 뒤에 다시 열어 주세요.");
   if (kind === "station" && path.length === 2) {
     const id = stationId(atlas, a);
     return id ? station(atlas, id) : null;
@@ -140,7 +140,7 @@ function line(atlas: Atlas, key: string): MapView {
   // Two level rows joined by one turn, so a whole line fits a screen. Branches leave outwards only.
   const step = 170;
   const perRow = Math.max(1, Math.ceil(order.length / 2));
-  const [top, bottom, left] = [330, 550, 90];
+  const [top, bottom, left] = [330, 550, 170];
   const right = left + step * (perRow + 0.5);
   const back = order.length > perRow;
   const turn = 60;
@@ -175,6 +175,16 @@ function line(atlas: Atlas, key: string): MapView {
         rows: atlas.top(key).flatMap(({ thing: t }) => (t.in[key] ? [{ label: t.name, key: t.slug, rank: t.in[key][0], answers: t.in[key][1], url: thingUrl(t.slug), near: [] }] : [])),
       },
     },
+  };
+}
+
+/** A line whose stations are not known: its place on the map, and where to look instead. */
+export function bare(atlas: Atlas, key: string, lead: string): MapView {
+  const tag = fieldTag(atlas, key);
+  return {
+    at: `/line/${key}`, kind: "line", title: tag.name, up: upOf(atlas, key), crumbs: crumbs(atlas, key), size: [900, 560],
+    lines: [{ key, name: tag.name, color: tag.color, at: null, points: [[120, 280], [780, 280]], plate: [120, 280] }], stops: [],
+    panel: { lead, elsewhere: fieldUrl(key) },
   };
 }
 
@@ -249,7 +259,7 @@ function station(atlas: Atlas, id: string): MapView {
     panel: {
       lead: far
         ? `${josa(t.name, "은/는")} ${far[0].name}에도 있고 ${far[1].name}에도 있습니다. 이 역에서 ${fields.length}개 노선이 만납니다.`
-        : `${josa(t.name, "은/는")} ${atlas.fieldName(home)}에서만 나오는 이름입니다.`,
+        : `이 지도에서 ${josa(t.name, "은/는")} ${atlas.fieldName(home)}에만 있습니다.`,
       places: shown.map((f) => ({
         field: fieldTag(atlas, f),
         near: (t.near[f] ?? []).map(([slug, name]) => ({ name, at: stationId(atlas, slug) ? stationAt(slug) : null })),
@@ -339,12 +349,12 @@ function route(atlas: Atlas, through: string[]): MapView {
 
 function upOf(atlas: Atlas, key: string): string {
   let p = atlas.data.fields[key]?.parent ?? null;
-  while (p && !atlas.isField(p) && atlas.children(p).length === 1) p = atlas.data.fields[p].parent;
+  while (p && atlas.children(p).length === 1) p = atlas.data.fields[p].parent;
   return p ? partAt(atlas, p) : "/";
 }
 
 function crumbs(atlas: Atlas, key: string): MapView["crumbs"] {
-  return atlas.tax.chain(key).slice(0, -1).filter((k) => atlas.isField(k) || atlas.children(k).length > 1).map((k) => ({ label: atlas.fieldName(k), at: partAt(atlas, k) }));
+  return atlas.tax.chain(key).slice(0, -1).filter((k) => atlas.children(k).length > 1).map((k) => ({ label: atlas.fieldName(k), at: partAt(atlas, k) }));
 }
 
 /** Lines of one area stay in the colour family of the area, far enough apart to follow with the eye. */

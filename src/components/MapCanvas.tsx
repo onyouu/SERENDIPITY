@@ -16,12 +16,12 @@ interface Box {
   h: number;
 }
 
-const PAD = 78; // room for name plates that stand past the end of a line
+const PAD = 104; // room for name plates that stand past the end of a line
 const READABLE = 0.58;
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function whole(view: MapView, box: Box): Camera {
-  const pad = Math.min(PAD, box.w * 0.06);
+  const pad = Math.min(PAD, box.w * 0.09);
   const k = Math.min((box.w - 2 * pad) / view.size[0], (box.h - 2 * Math.min(PAD / 2, pad)) / view.size[1], 1.25);
   return { k, x: (box.w - view.size[0] * k) / 2, y: (box.h - view.size[1] * k) / 2 };
 }

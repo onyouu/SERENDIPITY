@@ -12,7 +12,7 @@ test.describe("server", () => {
   test("a view holds only what its zoom level shows", async ({ request }) => {
     const world = await request.get("/api/map?at=/");
     expect((await world.body()).length).toBeLessThan(40_000);
-    for (const at of ["/nope", "/line/nope", "/station/__proto__", "/area/__proto__", "/station/%25E0", ""]) {
+    for (const at of ["/nope", "/line/nope", "/line/__proto__", "/line/software-security-vpn/nope", "/station/__proto__", "/area/__proto__", "/station/%25E0", ""]) {
       const r = await request.get(`/api/map?at=${at}`);
       expect(r.status(), at).toBe(at ? 404 : 200);
     }

@@ -11,7 +11,7 @@ concurrency: atlas
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +28,7 @@ jobs:
             exit 1
           fi
           npm run atlas
-      - name: Redraw the maps when the week changed
+      - name: Draw maps whose lines changed
         run: git diff --quiet -- data/atlas.json || npm run plan
       # A broken or thin week never replaces a good one.
       - run: npm test

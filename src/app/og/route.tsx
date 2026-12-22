@@ -11,9 +11,9 @@ interface Stop {
 }
 
 /** Share pictures: the way, the line or the station the link is about. */
-export function GET(req: Request) {
+export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
-  const view = getView(q.get("at") ?? "/") ?? getView("/")!;
+  const view = (await getView(q.get("at") ?? "/")) ?? (await getView("/"))!;
   const { panel } = view;
   const title = view.kind === "world" ? "무관해 보이던 것들은 이렇게 이어진다" : view.title;
   let stops: Stop[] = [];

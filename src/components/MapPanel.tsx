@@ -7,7 +7,7 @@ import { RankTrend } from "./RankTrend";
 import { SearchBox } from "./SearchBox";
 
 /** What the map cannot say by itself. Ranks and counts wait behind one fold. */
-export function MapPanel({ view, visited, go, week, titleRef, failed }: { view: MapView; visited: Tag[]; go: Go; week: string; titleRef: React.RefObject<HTMLHeadingElement | null>; failed: boolean }) {
+export function MapPanel({ view, visited, go, week, titleRef, failed, waiting }: { view: MapView; visited: Tag[]; go: Go; week: string; titleRef: React.RefObject<HTMLHeadingElement | null>; failed: boolean; waiting: boolean }) {
   const p = view.panel;
   const To = ({ tag, className = "" }: { tag: Tag; className?: string }) =>
     tag.at ? (
@@ -26,10 +26,17 @@ export function MapPanel({ view, visited, go, week, titleRef, failed }: { view: 
   return (
     <aside className="map-panel" aria-label="이곳에 대하여">
       {failed && <p role="alert" className="mb-4 border-l-4 border-mark pl-3">지도를 불러오지 못했습니다. 다시 눌러 주세요.</p>}
+      <p role="status" className={waiting ? "mb-4 border-l-4 border-ink pl-3" : "sr-only"}>{waiting ? "GenRank.com에서 역을 불러오고 있습니다." : ""}</p>
       <h1 ref={titleRef} tabIndex={-1} className="text-[1.75rem] leading-tight font-bold tracking-tight outline-none lg:text-[2.1rem]">
         {view.title}
       </h1>
       <p className="mt-3 text-[17px] text-ink-2">{p.lead}</p>
+
+      {p.elsewhere && (
+        <a href={p.elsewhere} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block underline">
+          GenRank.com에서 이 분야 보기
+        </a>
+      )}
 
       {p.discovery && (
         <section className="mt-7" aria-labelledby="daily">
@@ -84,8 +91,8 @@ export function MapPanel({ view, visited, go, week, titleRef, failed }: { view: 
         </ul>
       )}
 
-      {view.kind === "station" && <Connect from={view.at} name={view.title} go={go} />}
-      {p.evidence && <Basis key={view.at} e={p.evidence} week={week} />}
+      {view.at.startsWith("/station/") && <Connect from={view.at} name={view.title} go={go} />}
+      {p.evidence && <Basis key={view.at} e={p.evidence} week={p.week ?? week} />}
 
       {visited.length > 0 && (
         <section className="mt-8" aria-labelledby="trail">
@@ -108,7 +115,7 @@ export function MapPanel({ view, visited, go, week, titleRef, failed }: { view: 
         <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer" className="underline">
           GenRank.com
         </a>{" "}
-        ({week} 주). 연결과 배치는 Serendipity의 해석입니다.
+        ({p.week ?? week} 주). 연결과 배치는 Serendipity의 해석입니다.
       </footer>
     </aside>
   );

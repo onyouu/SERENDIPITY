@@ -62,6 +62,10 @@ export interface Panel {
   /** path: one entry per ride */
   rides?: Array<{ field: FieldTag; from: Tag; to: Tag }>;
   caution?: string;
+  /** week of the figures, when they are newer than the stored map */
+  week?: string;
+  /** page on GenRank.com, when the stations could not be read */
+  elsewhere?: string;
   evidence?: Evidence;
 }
 

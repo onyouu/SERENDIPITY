@@ -19,7 +19,8 @@ function load(at: string): Promise<MapView> {
     return r.json() as Promise<MapView>;
   });
   views.set(at, asked);
-  asked.catch(() => views.delete(at));
+  // A line that could not be read may be readable a minute later.
+  asked.then((v) => v.panel.elsewhere && views.delete(at), () => views.delete(at));
   return asked;
 }
 
@@ -38,6 +39,7 @@ export function Explorer({ first, week }: { first: MapView; week: string }) {
   const [view, setView] = useState(first);
   const [visited, setVisited] = useState<Tag[]>([]);
   const [failed, setFailed] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const path = usePathname();
   const origin = useRef<Point | undefined>(undefined);
   const title = useRef<HTMLHeadingElement>(null);
@@ -45,10 +47,14 @@ export function Explorer({ first, week }: { first: MapView; week: string }) {
 
   const go = useCallback<Go>((at, from) => {
     origin.current = from;
-    load(at).then(
-      () => window.history.pushState(null, "", at),
-      () => window.location.assign(at),
-    );
+    // Most places are stored and open at once. A line that is read live takes a moment, so say so.
+    const slow = setTimeout(() => setWaiting(true), 400);
+    load(at)
+      .then(
+        () => window.history.pushState(null, "", at),
+        () => window.location.assign(at),
+      )
+      .finally(() => (clearTimeout(slow), setWaiting(false)));
   }, []);
 
   // The address bar is the state: back, forward and shared links all arrive here.
@@ -98,7 +104,7 @@ export function Explorer({ first, week }: { first: MapView; week: string }) {
       </header>
       <main className="explorer-main">
         <MapCanvas view={view} visited={visited} go={go} origin={origin} />
-        <MapPanel view={view} visited={visited} go={go} week={week} titleRef={title} failed={failed} />
+        <MapPanel view={view} visited={visited} go={go} week={week} titleRef={title} failed={failed} waiting={waiting} />
       </main>
     </div>
   );

@@ -7,7 +7,7 @@ export interface AtlasField {
   ko: string;
   parent: string | null;
   level: number;
-  /** Fields that were read have the ids of their best known things; ancestors in the tree have none. */
+  /** Ids of its best known things. Missing on groups, and on fields whose ranking was not read ahead. */
   top?: string[];
 }
 
@@ -25,6 +25,8 @@ export interface AtlasData {
   week: string;
   window: { from: string; to: string };
   models: string[];
+  /** Fields the weekly run did not get to, so that the next run knows it is not finished */
+  left?: number;
   fields: Record<string, AtlasField>;
   things: Record<string, AtlasThing>;
 }

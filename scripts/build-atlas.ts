@@ -2,7 +2,7 @@
  * Builds data/atlas.json, the weekly map Serendipity walks on.
  *
  *   GENRANK_API_KEY=grk_... npm run atlas            # about 310 calls, 11 minutes at 28 a minute
- *   npm run atlas -- --force         # same week again, after editing data/fields.json
+ *   npm run atlas -- --force         # same week again
  *   npm run atlas -- --from-cache    # rebuild from .atlas-cache without any call
  *
  * GenRank.com publishes a new Korean edition once a week and asks readers to keep what they read and
@@ -10,14 +10,15 @@
  *
  * Run `npm run plan` afterwards to redraw the maps.
  *
- * What is kept is what the map draws, not the index: things ranked in two or more of the fields in
- * data/fields.json, plus the ten best known things of each field. Raw responses stay in .atlas-cache
- * (git-ignored). A run that was stopped continues where it left off.
+ * What is kept is what the map draws, not the index: things ranked in two or more
+ * fields, plus the ten best known things of each field. Raw responses stay in .atlas-cache
+ * (git-ignored). A run that was stopped continues where it left off. The fields are the
+ * categories in data/categories.json; only what is in them is asked for.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createApi } from "../src/lib/genrank/api";
-import { GenRankClient, httpTransport } from "../src/lib/genrank/client";
+import { GenRankClient, GenRankError, httpTransport } from "../src/lib/genrank/client";
 import { CategoriesResponse, CategoryGraphResponse, ModelsResponse, RunsResponse } from "../src/lib/genrank/schemas";
 import { buildAtlas } from "../src/lib/atlas/build";
 import type { AtlasData } from "../src/lib/atlas/types";
@@ -37,29 +38,36 @@ const api = createApi(client);
 let last = 0;
 
 async function main() {
-  const fields: string[] = JSON.parse(readFileSync("data/fields.json", "utf8"));
   const runs = await read("runs", RunsResponse, () => api.runs());
   const week = runs.runs.find((r) => r.status === "completed" && (r.scope ?? "national") === "national")?.week_start;
   if (!week) throw new Error("no completed national run");
   const previous: AtlasData | null = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : null;
-  if (previous?.week === week && !offline && !process.argv.includes("--force")) return console.log(`atlas already holds the week of ${week}`);
+  if (previous?.week === week && !previous.left && !offline && !process.argv.includes("--force")) return console.log(`atlas already holds the week of ${week}`);
 
   const dir = `graphs-${week}`;
-  const categories = await read(`${dir}/_categories`, CategoriesResponse, () => api.categories());
+  const categories = CategoriesResponse.parse({ categories: JSON.parse(readFileSync("data/categories.json", "utf8")) });
   const models = await read(`${dir}/_models`, ModelsResponse, () => api.models());
-  const known = new Set(categories.categories.map((c) => c.key));
+  const groups = new Set(categories.categories.map((c) => c.parent_key));
+  const leaves = categories.categories.filter((c) => c.questions && !groups.has(c.key)).map((c) => c.key);
+  // What the map already joins comes first, so a run that is cut short loses the least.
+  const had = (k: string) => Number(!!previous?.fields[k]?.top);
+  const fields = leaves.sort((a, b) => had(b) - had(a) || a.localeCompare(b));
   const graphs: CategoryGraphResponse[] = [];
   for (const f of fields) {
-    if (!known.has(f)) {
-      console.warn(`skipped ${f}: no longer a GenRank category`);
-      continue;
+    if (offline && !existsSync(join(CACHE, dir, `${f}.json`))) continue;
+    try {
+      graphs.push(await read(`${dir}/${f}`, CategoryGraphResponse, () => api.fieldNetwork(f)));
+    } catch (e) {
+      // Out of quota for the day: draw with what there is. The site reads the rest when it is opened.
+      if (!(e instanceof GenRankError) || e.status !== 429) throw e;
+      console.warn(`stopped at ${f}: ${e.code}`);
+      break;
     }
-    graphs.push(await read(`${dir}/${f}`, CategoryGraphResponse, () => api.fieldNetwork(f)));
     if (graphs.length % 25 === 0) console.log(`${graphs.length}/${fields.length}`);
   }
-  const atlas = buildAtlas({ week, categories, models, graphs });
+  const atlas = { ...buildAtlas({ week, categories, models, graphs }), left: fields.length - graphs.length };
   writeFileSync(OUT, JSON.stringify(atlas));
-  console.log(`week ${week}: ${Object.keys(atlas.fields).length} fields, ${Object.keys(atlas.things).length} names kept, ${client.usage.calls} calls`);
+  console.log(`week ${week}: ${Object.keys(atlas.fields).length} fields, ${Object.keys(atlas.things).length} names kept, ${atlas.left} fields left, ${client.usage.calls} calls`);
 }
 
 async function read<T>(name: string, schema: { parse: (v: unknown) => T }, fetcher: () => Promise<T>): Promise<T> {
