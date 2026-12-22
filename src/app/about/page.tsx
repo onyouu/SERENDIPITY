@@ -38,6 +38,10 @@ export default function About() {
           </div>
         </dl>
         <section>
+          <h2 className={h2}>누가 언제 쓰나</h2>
+          <p className="mt-2">늘 보던 분야의 소식과 추천만 맴도는 사람이, 자기 전이나 이동 중 몇 분 동안 모르는 세상을 구경하고 싶을 때 엽니다. 찾을 말을 정하지 않아도 오늘의 발견에서 시작해 옆 역으로 계속 갈 수 있습니다. 오늘의 발견은 날마다, 역은 매주 바뀝니다. 마음에 든 길은 공유하거나 그림으로 저장합니다.</p>
+        </section>
+        <section>
           <h2 className={h2}>어떤 연결을 보여 주나</h2>
           <p className="mt-2">두 분야에 함께 있는 이름은 많지만 모두 흥미롭지는 않습니다. 다섯 가지를 곱해 값이 큰 연결부터 그립니다.</p>
           <ul className="mt-3 list-disc space-y-1.5 pl-5">

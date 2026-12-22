@@ -59,6 +59,10 @@ export interface Panel {
   places?: Array<{ field: FieldTag; near: Tag[] }>;
   /** world, area, line: transfers worth seeing */
   finds?: Array<{ stop: Tag; fields: FieldTag[] }>;
+  /** world: ways found on other days */
+  others?: Array<{ name: string; at: string }>;
+  /** pages on GenRank.com that show what is drawn here */
+  sources: Source[];
   /** path: one entry per ride */
   rides?: Array<{ field: FieldTag; from: Tag; to: Tag }>;
   caution?: string;
@@ -69,11 +73,19 @@ export interface Panel {
   evidence?: Evidence;
 }
 
+export interface Source {
+  label: string;
+  url: string;
+}
+
 /** A way between two names that never share a field: stops[i] and stops[i + 1] are both in fields[i]. */
 export interface Discovery {
   stops: Tag[];
   fields: FieldTag[];
   at: string;
+  /** YYYY-MM-DD in Korea */
+  day: string;
+  fact: string;
 }
 
 /** Measured by GenRank.com, shown as published. */
