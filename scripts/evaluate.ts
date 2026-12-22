@@ -23,11 +23,11 @@ function mostShared(seed: string): string[] {
 
 const settings: Array<[string, (seed: string) => string[]]> = [
   ["겹치는 이름이 많은 순", mostShared],
-  ...([1, 2, 3] as Changes[]).map((changes): [string, (seed: string) => string[]] => [`환승 ${changes}번${changes > 1 ? "까지" : ""}`, (seed) => wander(atlas, { seed, changes, limit: LIMIT }).discoveries.map((d) => d.target.key)]),
+  ...([1, 2, 3] as Changes[]).map((changes): [string, (seed: string) => string[]] => [["조금 (1번 건너기)", "꽤 (2번까지)", "아주 (3번까지)"][changes - 1], (seed) => wander(atlas, { seed, changes, limit: LIMIT }).discoveries.map((d) => d.target.key)]),
 ];
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-console.log(`${atlas.week} 주, 환승역이 있는 분야 ${starts.length}개에서 각각 최대 ${LIMIT}곳\n`);
+console.log(`${atlas.week} 주, 징검다리가 있는 분야 ${starts.length}개에서 각각 최대 ${LIMIT}곳\n`);
 console.log("| 방법 | 결과가 나온 출발 분야 | 다른 큰 분야 | 직접 겹치는 이름이 없는 곳 | 평균 거리(0~1) | 추천된 분야 종류 |\n|---|---:|---:|---:|---:|---:|");
 for (const [name, run] of settings) {
   const results = starts.map((s) => [s, run(s)] as const);

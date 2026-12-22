@@ -1,5 +1,6 @@
 import type { Atlas } from "../atlas/atlas";
 import { stepsOf } from "./present";
+import { matchSeed } from "./seed";
 import type { Step } from "./types";
 import { wander } from "./wander";
 import type { BridgePath } from "./bridge";
@@ -49,17 +50,16 @@ export function newTransfers(atlas: Atlas, limit: number) {
     .slice(0, limit);
 }
 
-const EVERYDAY = ["content-", "places-", "products-", "people-", "events-", "activities-"];
+const LIKED = ["등산", "커피", "여행", "보드게임", "소설", "페스티벌", "향수", "역사", "K-Pop", "빵", "모바일 게임", "바다", "팟캐스트", "명상"];
 
-/** The same route for everyone on one day: a busy everyday field, walked with three changes. */
-export function routeOfTheDay(atlas: Atlas, day: string): BridgePath | null {
-  const starts = atlas.fieldKeys().filter((k) => EVERYDAY.some((p) => k.startsWith(p)) && atlas.crossings(k).length >= 6).sort();
+/** The same example for everyone on one day: an everyday word, walked with three changes. */
+export function routeOfTheDay(atlas: Atlas, day: string): (BridgePath & { word: string }) | null {
   const n = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000);
-  // 7 shares no factor with most list lengths, so neighbours in the alphabet are not on neighbouring days.
-  for (let i = 0; i < 12; i++) {
-    const seed = starts[(n * 7 + i) % starts.length];
-    const best = wander(atlas, { seed, changes: 3 }).discoveries.find((d) => d.steps.length >= 2 && d.tryouts.length === 3);
-    if (best) return best;
+  for (let i = 0; i < LIKED.length; i++) {
+    const word = LIKED[(n + i) % LIKED.length];
+    const seed = matchSeed(atlas, word)[0];
+    const best = seed && wander(atlas, { seed: seed.key, via: seed.via, changes: 3 }).discoveries.find((d) => d.steps.length >= 2 && d.tryouts.length === 3);
+    if (best) return { ...best, word };
   }
   return null;
 }

@@ -36,7 +36,7 @@ export function TripPlanner({ picks, path, names, fields }: { picks: Pick[]; pat
     try {
       saveTrip({ id: path.join("~"), href, plan: picks[pick].plan, action: picks[pick].action, names, fields, day, done: false });
       setSaved(true);
-      setMessage(`${picks[pick].plan}, 탑승 기록에 남겼습니다.`);
+      setMessage(`${picks[pick].plan}, 내 기록에 남겼습니다.`);
     } catch {
       setMessage("이 브라우저에는 저장할 수 없습니다. 캘린더 파일로 받아 주세요.");
     }

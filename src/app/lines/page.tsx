@@ -5,8 +5,8 @@ import { getAtlas } from "@/lib/atlas";
 import { lineColor } from "@/lib/engine/lines";
 
 export const metadata: Metadata = {
-  title: "전체 노선",
-  description: "AI 답변 순위가 있는 분야를 노선으로, 두 분야 이상에 오른 것을 환승역으로 그린 목록입니다. 출처 GenRank.com.",
+  title: "분야 전체 보기",
+  description: "AI 답변 순위가 있는 분야와, 다른 분야 순위에도 함께 있는 이름의 수입니다. 출처 GenRank.com.",
   alternates: { canonical: "/lines" },
 };
 
@@ -15,9 +15,9 @@ export default function Lines() {
   const areas = Map.groupBy(atlas.fieldKeys(), (k) => atlas.tax.topOf(k));
   return (
     <Shell wide>
-      <h1 className="text-3xl font-bold sm:text-4xl">전체 노선</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">분야 전체 보기</h1>
       <p className="mt-2 text-ink-2">
-        분야 {atlas.fieldKeys().length}개, 환승역 {Object.keys(atlas.data.things).length.toLocaleString("ko-KR")}곳. 숫자는 그 노선에서 갈아탈 수 있는 역의 수입니다.
+        분야 {atlas.fieldKeys().length}개, 두 분야 이상에 함께 있는 이름 {Object.keys(atlas.data.things).length.toLocaleString("ko-KR")}개. 숫자는 그 분야에서 다른 분야로 이어지는 이름의 수입니다.
       </p>
       {[...areas].map(([area, keys]) => (
         <section key={area} className="mt-10" aria-labelledby={`area-${area}`}>

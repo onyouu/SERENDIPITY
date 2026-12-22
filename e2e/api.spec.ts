@@ -15,7 +15,7 @@ test.describe("server", () => {
       if (/javascript|html|json|css|x-component/.test(res.headers()["content-type"] ?? "")) bodies.push(res.text().catch(() => ""));
     });
     await page.goto(`/route?from=${encodeURIComponent("커피")}`);
-    await page.getByRole("link", { name: "이 노선으로 약속 잡기" }).click();
+    await page.getByRole("link", { name: "하나 골라 날짜 정하기" }).click();
     await expect(page.getByRole("button", { name: "이걸로 정하기" })).toBeVisible();
     await page.waitForLoadState("networkidle");
     const secret = process.env.GENRANK_API_KEY;

@@ -4,6 +4,8 @@ import { Atlas } from "@/lib/atlas/atlas";
 import type { AtlasData } from "@/lib/atlas/types";
 import { oddTransfers, routeOfTheDay } from "@/lib/engine/highlights";
 import { readPath } from "@/lib/engine/present";
+import { matchSeed } from "@/lib/engine/seed";
+import { EVERYWHERE, worthATry } from "@/lib/engine/worth";
 import { wander } from "@/lib/engine/wander";
 
 /** Holds for whichever week is committed: the weekly update runs these before it is merged. */
@@ -29,6 +31,19 @@ describe("the committed atlas", () => {
         expect(d.steps.length).toBeLessThanOrEqual(3);
       }
     }
+  });
+  it("ends in something to enjoy, without going through shops that sell everything", () => {
+    for (const word of ["등산", "커피", "여행", "소설", "보드게임", "캠핑"]) {
+      const seed = matchSeed(atlas, word)[0].key;
+      const { discoveries } = wander(atlas, { seed, changes: 3 });
+      expect(discoveries.length, word).toBeGreaterThan(2);
+      expect(worthATry(discoveries[0].target.key), `${word} → ${discoveries[0].target.label}`).toBe(true);
+      for (const s of discoveries[0].steps) expect(s.via.fields, s.via.label).toBeLessThan(EVERYWHERE);
+    }
+  });
+  it("reads a word inside a longer word as something else", () => {
+    expect(matchSeed(atlas, "여행")[0].key).not.toBe("products-fashion-luggage");
+    expect(matchSeed(atlas, "독서")[0].key).toMatch(/^content-books/);
   });
   it("more changes reach more fields", () => {
     const reach = (changes: 1 | 2) => wander(atlas, { seed: "places-travel-mountains", changes }).reachable;

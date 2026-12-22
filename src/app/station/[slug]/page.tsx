@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const hit = find(slug);
   if (!hit) return {};
   const places = Object.entries(hit.thing.in).sort((a, b) => a[1][0] - b[1][0]);
-  const title = `${hit.thing.name}: ${places.length}개 분야에 있는 환승역`;
+  const title = `${hit.thing.name}: ${places.length}개 분야 순위에 있는 이름`;
   const description = `${hit.thing.name}의 AI 답변 순위: ${places.slice(0, 4).map(([f, [r]]) => `${atlas.fieldName(f)} ${r}위`).join(", ")}. ${atlas.week} 주, 출처 GenRank.com.`;
   const image = `/og?station=${encodeURIComponent(hit.id)}`;
   return { title, description, alternates: { canonical: `/station/${encodeURIComponent(hit.thing.slug)}` }, openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", images: [image] } };
@@ -43,7 +43,7 @@ export default async function StationPage({ params }: P) {
     <Shell>
       <h1 className="text-3xl font-bold sm:text-4xl">{thing.name}</h1>
       <p className="mt-2 text-ink-2">
-        {places.length}개 분야의 순위에 함께 있는 환승역입니다. {atlas.week} 주, <External href={thingUrl(thing.slug)}>GenRank에서 보기</External>
+        {places.length}개 분야의 순위에 함께 있습니다. {atlas.week} 주, <External href={thingUrl(thing.slug)}>GenRank에서 보기</External>
       </p>
       <ul className="mt-6">
         {places.map(([f, [rank, answers]]) => {
@@ -68,7 +68,7 @@ export default async function StationPage({ params }: P) {
               )}
               <p className="mt-1 text-[15px]">
                 <Link href={`/route?from=${encodeURIComponent(thing.name)}&f=${f}&n=3`} className="underline">
-                  {line.label}에서 {thing.name} 타고 떠나기
+                  {thing.name}에서 시작해 다른 분야 찾기
                 </Link>
               </p>
             </li>

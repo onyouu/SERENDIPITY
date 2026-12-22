@@ -23,17 +23,39 @@ export function External({ href, children, className = "" }: { href: string; chi
 
 const track = (color: string | undefined, i: number) => ({ "--track": color, "--i": i }) as CSSProperties;
 
+/** The answer: things to try in the field that was found. */
+export function Picks({ tryouts }: { tryouts: Tryout[] }) {
+  return (
+    <ul className="divide-y divide-line border-2 border-ink bg-sign">
+      {tryouts.map((t) => (
+        <li key={t.slug} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+          <span className="min-w-0">
+            <b className="text-xl">{t.name}</b>
+            <External href={t.url} className="ml-3 text-sm text-ink-2">
+              GenRank
+            </External>
+          </span>
+          <a href={t.action.href} target="_blank" rel="noopener noreferrer" className="border-2 border-ink px-3 py-1.5 font-bold hover:bg-ink hover:text-white">
+            {t.action.label}
+            <span className="sr-only"> (새 창)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * A walk drawn as metro directions: each field is a line, each thing ranked in two fields is the
- * transfer station between them, and its rank is its place on either line.
+ * Why this came up: from the liked field to the found one, through things that are ranked in two
+ * fields at once. Each field has a colour; the bar changes colour where the two rankings meet.
  */
-export function RouteDiagram({ steps, tryouts, week, trend = false }: { steps: Step[]; tryouts: Tryout[]; week: string; trend?: boolean }) {
+export function Why({ steps, week, trend = false }: { steps: Step[]; week: string; trend?: boolean }) {
   const last = steps[steps.length - 1].to;
   return (
-    <ol className="route-in" aria-label="경로">
+    <ol className="route-in" aria-label="이어진 순서">
       <li className="track track-first pb-6" style={track(steps[0].from.color, 0)}>
         <span className="stop top-1.5" aria-hidden="true" />
-        <p className="text-sm text-ink-2">출발</p>
+        <p className="text-sm text-ink-2">좋아하는 분야</p>
         <LineBadge line={steps[0].from} />
       </li>
       {steps.map((s, i) => (
@@ -43,15 +65,15 @@ export function RouteDiagram({ steps, tryouts, week, trend = false }: { steps: S
             <Link href={s.via.href} className="text-xl font-bold hover:underline">
               {s.via.label}
             </Link>
-            <span className="ml-2 text-sm text-ink-2">에서 환승</span>
           </p>
           <ul className="mt-1 text-[15px] text-ink-2">
             {[
               { f: s.from, rank: s.fromRank, answers: s.fromAnswers },
               { f: s.to, rank: s.toRank, answers: s.toAnswers },
-            ].map((x) => (
+            ].map((x, k) => (
               <li key={x.f.id}>
-                <External href={x.f.url}>{x.f.label}</External> <b className="text-ink">{x.rank}위</b>, AI 답변 {x.answers}건
+                <External href={x.f.url}>{x.f.label}</External> <b className="text-ink">{x.rank}위</b>
+                {k === 1 && "에도 있어요"}, AI 답변 {x.answers}건
               </li>
             ))}
           </ul>
@@ -59,32 +81,17 @@ export function RouteDiagram({ steps, tryouts, week, trend = false }: { steps: S
             {week} 주 · <External href={s.via.url}>GenRank에서 보기</External>
           </p>
           {trend && <RankTrend thing={s.via.key} fields={[s.from, s.to].map((f) => ({ key: f.key, label: f.label }))} />}
-          <p className="mt-3">
-            <LineBadge line={s.to} />
-          </p>
+          {i < steps.length - 1 && (
+            <p className="mt-3">
+              <LineBadge line={s.to} />
+            </p>
+          )}
         </li>
       ))}
       <li className="track track-last" style={track(last.color, steps.length + 1)}>
         <span className="stop top-1" aria-hidden="true" />
-        <p className="text-sm text-ink-2">도착. 여기서 하나만 골라 보세요</p>
-        <ul className="mt-2 divide-y divide-line border-y border-line bg-sign">
-          {tryouts.map((t) => (
-            <li key={t.slug} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2.5">
-              <span>
-                <b>{t.name}</b>
-                <span className="block text-sm text-ink-2">{t.why}</span>
-              </span>
-              <span className="flex items-center gap-3 text-sm">
-                <External href={t.url} className="text-ink-2">
-                  GenRank
-                </External>
-                <a href={t.action.href} target="_blank" rel="noopener noreferrer" className="border-2 border-ink px-3 py-1.5 font-bold hover:bg-ink hover:text-white">
-                  {t.action.label}
-                </a>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <p className="text-sm text-ink-2">찾은 분야</p>
+        <LineBadge line={last} />
       </li>
     </ol>
   );

@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!atlas.isField(key)) return {};
   const name = atlas.fieldName(key);
   const top = atlas.top(key).slice(0, 3).map((t) => t[2]);
-  const title = `${name} 노선: 다른 분야로 갈아타는 역`;
-  const description = `AI 답변 순위에서 ${name} 1~3위는 ${top.join(", ")}. 여기서 다른 분야로 이어지는 환승역 ${atlas.crossings(key).length}곳을 봅니다. ${atlas.week} 주, 출처 GenRank.com.`;
+  const title = `${name} 순위와 뜻밖에 이어지는 분야`;
+  const description = `AI 답변 순위에서 ${name} 1~3위는 ${top.join(", ")}. 다른 분야 순위에도 있는 이름은 ${atlas.crossings(key).length}개입니다. ${atlas.week} 주, 출처 GenRank.com.`;
   const image = `/og?line=${key}`;
   return { title, description, alternates: { canonical: `/line/${key}` }, openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", images: [image] } };
 }
@@ -42,14 +42,14 @@ export default async function LinePage({ params }: P) {
       </p>
       <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{line.label}</h1>
       <p className="mt-3 text-ink-2">
-        역 번호는 AI 답변 순위입니다. 굵은 역은 다른 분야 순위에도 올라 있어 갈아탈 수 있습니다. {atlas.week} 주, <External href={line.url}>GenRank 전체 순위</External>
+        AI 답변에 많이 나온 순서입니다. 굵은 이름은 옆에 적힌 분야의 순위에도 있습니다. {atlas.week} 주, <External href={line.url}>GenRank 전체 순위</External>
       </p>
       {crossings.length > 0 ? (
         <Link href={`/route?f=${key}&n=3`} className="mt-5 inline-block bg-ink px-5 py-2.5 font-bold text-white hover:bg-ink-2">
-          {line.label}에서 출발하기
+          {josa(line.label, "을/를")} 좋아한다면?
         </Link>
       ) : (
-        <p className="mt-5 border-2 border-ink bg-sign p-4">{josa(line.label, "은/는")} 이번 주에 다른 분야와 겹치는 대상이 없어 갈아탈 수 없습니다.</p>
+        <p className="mt-5 border-2 border-ink bg-sign p-4">{josa(line.label, "은/는")} 이번 주에 다른 분야와 겹치는 이름이 없어 이어지지 않습니다.</p>
       )}
       <ol className="mt-8" aria-label={`${line.label} 순위`}>
         {list.map((s) => {

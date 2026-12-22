@@ -5,11 +5,11 @@ import "./globals.css";
 
 const plex = IBM_Plex_Sans_KR({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-plex", display: "swap", preload: false });
 
-const description = "좋아하는 것을 적으면, 여러 분야의 AI 답변 순위에 함께 오른 것들을 환승역 삼아 낯선 분야까지 가는 길을 찾아 줍니다. 도착하면 오늘 해 볼 하나를 고릅니다.";
+const description = "좋아하는 것을 적으면 전혀 다른 분야에서 해 볼 만한 것 세 가지를 찾아 줍니다. 왜 나왔는지는 두 분야의 AI 답변 순위에 함께 있는 이름으로 보여 줍니다.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Serendipity: 좋아하는 것에서 타고 낯선 곳에서 내리는 노선도", template: "%s | Serendipity" },
+  title: { default: "Serendipity: 좋아하는 걸 적으면 안 해 본 걸 찾아 줘요", template: "%s | Serendipity" },
   description,
   openGraph: { siteName: "Serendipity", locale: "ko_KR", type: "website", images: [{ url: "/og", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image", images: ["/og"] },

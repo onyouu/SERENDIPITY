@@ -1,6 +1,6 @@
 import type { Atlas } from "../atlas/atlas";
 import { josa } from "./josa";
-import { keywords, similarity } from "./text";
+import { keywords, LEXICON, similarity } from "./text";
 import type { SeedCandidate } from "./types";
 
 const squash = (s: string) => s.toLowerCase().replace(/[\s·,.()'"“”‘’\-_/]/g, "");
@@ -58,11 +58,14 @@ export function matchSeed(atlas: Atlas, text: string, limit = 8): SeedCandidate[
     const name = atlas.fieldName(key);
     const flat = name.toLowerCase();
     const area = atlas.fieldName(atlas.data.fields[key].parent ?? key).toLowerCase();
+    const nameWords = flat.split(/[\s,()]+/);
     const bySource = new Map<string, { s: number; word: string }>();
     for (const k of kws) {
       // One syllable is inside too many names (술 in 미술); it only counts through the lexicon.
       if (k.term.length < 2) continue;
-      const sim = flat.includes(k.term) ? 1 : similarity(k.term, name) >= 0.5 ? similarity(k.term, name) : area.includes(k.term) ? 0.7 : 0;
+      // 여행 inside 여행가방 is another thing; the lexicon knows better where such a word leads.
+      const partial = !k.from && !!LEXICON[k.term] && flat.includes(k.term) && !nameWords.includes(k.term);
+      const sim = partial ? 0.5 : flat.includes(k.term) ? 1 : similarity(k.term, name) >= 0.5 ? similarity(k.term, name) : area.includes(k.term) ? 0.7 : 0;
       if (sim < 0.5) continue;
       const src = k.from ?? k.term;
       const s = sim * k.weight * (squash(name) === squash(k.term) ? 1.3 : 1);

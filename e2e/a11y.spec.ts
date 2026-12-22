@@ -18,11 +18,11 @@ for (const url of ["/", from, nothing, "/lines", "/line/products-food-coffee", "
 
 test("no WCAG A/AA violations: trip and station", async ({ page }) => {
   await page.goto(from);
-  await page.getByRole("link", { name: "이 노선으로 약속 잡기" }).click();
+  await page.getByRole("link", { name: "하나 골라 날짜 정하기" }).click();
   await expect(page.getByRole("button", { name: "이걸로 정하기" })).toBeVisible();
   await audit(page);
   await page.goto("/");
-  await page.getByRole("region", { name: "이번 주 뜻밖의 환승역" }).locator("a[href^='/station/']").first().click();
+  await page.getByRole("region", { name: "이게 왜 여기에도 있지?" }).locator("a[href^='/station/']").first().click();
   await expect(page).toHaveURL(/\/station\//);
   await audit(page);
 });

@@ -3,6 +3,7 @@ import { fieldNode, pathOf, stepsOf, tryouts } from "./present";
 import { geometricMean, serendipityScore } from "./score";
 import type { Discovery, GNode } from "./types";
 import { bestRoute, footing, hubOf, personalizedPageRank, routesFrom, type Route } from "./walk";
+import { EVERYWHERE, worthATry } from "./worth";
 
 export interface WanderOptions {
   seed: string;
@@ -26,12 +27,19 @@ export type Changes = 1 | 2 | 3;
 
 /** Walks the weekly atlas from one field. No API call: the same week and the same input give the same answer. */
 export function wander(atlas: Atlas, o: WanderOptions): WanderResult {
+  const shops = new Set(Object.entries(atlas.data.things).filter(([id, t]) => id !== o.via && Object.keys(t.in).length >= EVERYWHERE).map(([id]) => id));
+  const strict = walkFrom(atlas, o, shops);
+  // Some fields have no other way out, or none to anything enjoyable.
+  return strict.discoveries.length >= 3 && worthATry(strict.discoveries[0].target.key) ? strict : walkFrom(atlas, o, new Set());
+}
+
+function walkFrom(atlas: Atlas, o: WanderOptions, avoidVia: Set<string>): WanderResult {
   if (!atlas.isField(o.seed)) throw new Error("UNKNOWN_SEED");
   // The number of changes also sets how the walk is weighed: 0 relevance and evidence only, 1 distance first.
   const w = (o.changes - 1) / 2;
   const limit = o.limit ?? 6;
   const firstVia = o.via && atlas.thing(o.via)?.in[o.seed] ? new Set([o.via]) : undefined;
-  const layers = routesFrom(atlas, o.seed, { max: o.changes, avoidHubs: w, firstVia });
+  const layers = routesFrom(atlas, o.seed, { max: o.changes, avoidHubs: w, firstVia, avoidVia });
   const ppr = personalizedPageRank(atlas, o.seed, w);
 
   const targets = new Set(layers.slice(1).flatMap((l) => [...l.keys()]));
@@ -42,12 +50,14 @@ export function wander(atlas: Atlas, o: WanderOptions): WanderResult {
   });
   const reachable = scored.length;
 
+  const treats = scored.filter((d) => worthATry(d.t));
+  if (treats.length >= 3) scored = treats;
   const unseen = scored.filter((d) => !o.seen?.includes(d.t));
   if (unseen.length >= Math.min(3, limit)) scored = unseen;
   if (o.changes === 3) {
     // Far means another area that cannot be reached with a single change.
     const far = scored.filter((d) => atlas.tax.topOf(d.t) !== atlas.tax.topOf(o.seed) && atlas.shared(o.seed, d.t) === 0);
-    if (far.length >= 3) scored = far;
+    if (far.length >= 3 && (far.some((d) => worthATry(d.t)) || !treats.length)) scored = far;
   }
 
   // Pick one at a time; a bridge or an area that was already used counts for less.
@@ -57,7 +67,7 @@ export function wander(atlas: Atlas, o: WanderOptions): WanderResult {
   while (chosen.length < limit && scored.length) {
     const value = (d: (typeof scored)[number]) => {
       const bridges = Math.max(...d.route.hops.map((h) => used(h.via)));
-      return d.score.total * Math.pow(0.5, bridges) * Math.pow(0.6, used(atlas.data.fields[d.t].parent ?? d.t)) * Math.pow(0.8, used(atlas.tax.topOf(d.t)));
+      return (worthATry(d.t) ? 1 : 0.01) * d.score.total * Math.pow(0.5, bridges) * Math.pow(0.6, used(atlas.data.fields[d.t].parent ?? d.t)) * Math.pow(0.8, used(atlas.tax.topOf(d.t)));
     };
     const best = scored.reduce((a, b) => (value(b) > value(a) ? b : a));
     scored = scored.filter((d) => d !== best);

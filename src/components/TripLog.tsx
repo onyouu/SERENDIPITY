@@ -11,9 +11,9 @@ export function TripLog({ total }: { total: number }) {
   if (!trips.length)
     return (
       <div className="mt-6 border-2 border-ink bg-sign p-5">
-        <p>아직 기록이 없습니다. 노선을 고르고 “이걸로 정하기”를 누르면 여기에 남습니다.</p>
+        <p>아직 기록이 없습니다. 하나를 고르고 “이걸로 정하기”를 누르면 여기에 남습니다.</p>
         <Link href="/" className="mt-4 inline-block bg-ink px-5 py-2.5 font-bold text-white">
-          노선 찾기
+          찾으러 가기
         </Link>
       </div>
     );
@@ -22,7 +22,7 @@ export function TripLog({ total }: { total: number }) {
   return (
     <>
       <p className="mt-4 text-lg">
-        해 본 것 <b>{trips.filter((t) => t.done).length}개</b>, 지나온 노선 <b>{been}</b> / {total}
+        해 본 것 <b>{trips.filter((t) => t.done).length}개</b>, 만나 본 분야 <b>{been}</b> / {total}
       </p>
       <ul className="mt-5">
         {trips.map((t) => (
@@ -49,14 +49,14 @@ export function TripLog({ total }: { total: number }) {
             <div className="flex flex-wrap gap-4 text-[15px]">
               {t.done && (
                 <Link href={`/route?f=${t.fields[t.fields.length - 1]}&n=3`} className="py-1 font-bold underline">
-                  내린 곳에서 이어 타기
+                  여기서 또 찾기
                 </Link>
               )}
               <a href={t.action} target="_blank" rel="noopener noreferrer" className="py-1 underline">
                 찾아보기
               </a>
               <Link href={t.href} className="py-1 underline">
-                노선
+                이유 보기
               </Link>
               <button
                 type="button"
