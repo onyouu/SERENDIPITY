@@ -56,7 +56,7 @@ export default function About() {
         <section>
           <h2 className={h2}>담은 것과 담지 않은 것</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
-            <li>노선은 GenRank.com이 한국어로 묻는 카테고리 전체이고, 가장 작은 분야가 {atlas.lineKeys().length}개입니다. 그중 {atlas.fieldKeys().length}개는 미리 100위까지 읽어 환승역을 찾았습니다. 나머지는 노선을 열 때 GenRank.com에서 바로 불러옵니다.</li>
+            <li>노선은 GenRank.com이 한국어로 묻는 카테고리 전체이고, 가장 작은 분야가 {atlas.lineKeys().length}개입니다. {atlas.fieldKeys().length < atlas.lineKeys().length ? `그중 ${atlas.fieldKeys().length}개는 미리 100위까지 읽어 환승역을 찾았습니다. 나머지는 노선을 열 때 GenRank.com에서 바로 불러옵니다.` : "매주 모두 100위까지 읽어 환승역을 찾습니다."}</li>
             <li>환승역 {transfers.toLocaleString("ko-KR")}개와 분야별로 잘 알려진 이름 열 개까지만 저장합니다. 지수 전체를 옮겨 담지 않기 위해서입니다.</li>
             <li>이름이 같은 서로 다른 대상이라고 GenRank.com이 표시한 것은 뺐습니다. 표시되지 않은 것은 섞여 있을 수 있어, 언급이 적은 연결에는 주의를 붙입니다.</li>
             <li>{data.week} 주에 측정한 지도입니다. 노선과 그 자리는 그대로 두고, 역과 환승역만 매주 새 측정으로 바꿉니다.</li>

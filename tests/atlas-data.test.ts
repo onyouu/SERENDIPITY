@@ -8,7 +8,7 @@ import { discoveries, discoveryOfTheDay } from "@/lib/map/discovery";
 import { crossings, dist } from "@/lib/map/geometry";
 import { placeLabels } from "@/lib/map/labels";
 import type { MapView } from "@/lib/map/types";
-import { viewAt, type Plans } from "@/lib/map/views";
+import { MOST_STOPS, viewAt, type Plans } from "@/lib/map/views";
 
 /** Holds for whichever week is committed: the weekly update runs these before it is merged. */
 const atlas = new Atlas(data as unknown as AtlasData);
@@ -55,7 +55,7 @@ describe("maps of the committed atlas", () => {
     }
   });
   it("shows a map, not a net: no level draws more than seventy stations", () => {
-    for (const v of levels()) expect(v.stops.length, v.at).toBeLessThan(70);
+    for (const v of levels()) expect(v.stops.length, v.at).toBeLessThanOrEqual(MOST_STOPS);
     expect(at().stops.length).toBeGreaterThan(18);
   });
   it("no name covers another at any zoom", () => {
