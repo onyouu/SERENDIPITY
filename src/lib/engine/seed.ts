@@ -45,9 +45,9 @@ export function matchSeed(atlas: Atlas, text: string, limit = 8): SeedCandidate[
       .forEach(([f, [rank]], i) => add(f, hit * (3 - 0.2 * i), `${josa(t.name, "이/가")} ${rank}위인 분야`, id));
   }
   for (const key of atlas.fieldKeys()) {
-    for (const [, , name, rank] of atlas.top(key)) {
-      const hit = named(name);
-      if (hit) add(key, hit * 2.6, `${josa(name, "이/가")} ${rank}위인 분야`);
+    for (const { thing } of atlas.top(key)) {
+      const hit = named(thing.name);
+      if (hit) add(key, hit * 2.6, josa(thing.name, "이/가"));
     }
   }
 

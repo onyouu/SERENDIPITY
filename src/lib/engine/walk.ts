@@ -1,6 +1,5 @@
-import type { Atlas, Crossing } from "../atlas/atlas";
+import type { Atlas } from "../atlas/atlas";
 import type { AtlasThing } from "../atlas/types";
-import { hubFactor } from "./score";
 
 /** Saturating transform: counts → (0, 1). k is the count that reaches about 63%. */
 export const sat = (n: number, k: number) => 1 - Math.exp(-Math.max(0, n) / k);
@@ -11,7 +10,7 @@ export function footing(rank: number, answers: number): number {
 }
 
 /** 1 for a thing ranked in exactly two fields, falling for platforms ranked nearly everywhere. */
-export const hubOf = (t: AtlasThing) => hubFactor(Object.keys(t.in).length - 2, 0);
+export const hubOf = (t: AtlasThing) => 1 / (1 + Math.log(Math.max(1, Object.keys(t.in).length - 1)));
 
 /** 1 for two fields tied by a single name, falling as they share more. */
 export const rarity = (atlas: Atlas, a: string, b: string, strength = 1) => Math.pow(Math.max(1, atlas.shared(a, b)), -0.5 * strength);
@@ -77,41 +76,4 @@ export function bestRoute(layers: Array<Map<string, Route>>, to: string, min = 1
     if (r && (!best || r.cost < best.cost)) best = r;
   }
   return best;
-}
-
-/**
- * Personalized PageRank: the chance that a walker who keeps returning to the start is found in
- * each field. hubCorrection divides by the square root of the number of links (0 = off, 1 = full).
- */
-export function personalizedPageRank(atlas: Atlas, start: string, hubCorrection: number, damping = 0.85, iterations = 40): Map<string, number> {
-  const fields = atlas.fieldKeys();
-  const things = new Map<string, AtlasThing>();
-  for (const f of fields) for (const c of atlas.crossings(f)) things.set(c.id, c.thing);
-  let p = new Map<string, number>([[start, 1]]);
-  const outOf = new Map<string, { list: Crossing[]; sum: number }>();
-  for (const f of fields) {
-    const list = atlas.crossings(f);
-    outOf.set(f, { list, sum: list.reduce((n, c) => n + footing(...c.thing.in[f]), 0) });
-  }
-  for (let i = 0; i < iterations; i++) {
-    const onThings = new Map<string, number>();
-    let back = 0;
-    for (const [f, mass] of p) {
-      const out = outOf.get(f);
-      if (!out?.sum) {
-        back += mass;
-        continue;
-      }
-      for (const c of out.list) onThings.set(c.id, (onThings.get(c.id) ?? 0) + (mass * footing(...c.thing.in[f])) / out.sum);
-    }
-    const next = new Map<string, number>([[start, 1 - damping + damping * back]]);
-    for (const [id, mass] of onThings) {
-      const places = Object.entries(things.get(id)!.in);
-      const sum = places.reduce((n, [, x]) => n + footing(...x), 0);
-      for (const [f, x] of places) next.set(f, (next.get(f) ?? 0) + (damping * mass * footing(...x)) / sum);
-    }
-    p = next;
-  }
-  for (const [f, mass] of p) p.set(f, mass / Math.pow(Math.max(1, outOf.get(f)?.list.length ?? 1), 0.5 * hubCorrection));
-  return p;
 }

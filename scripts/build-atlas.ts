@@ -1,12 +1,14 @@
 /**
  * Builds data/atlas.json, the weekly map Serendipity walks on.
  *
- *   GENRANK_API_KEY=grk_... npm run atlas            # about 230 calls, 9 minutes at 28 a minute
+ *   GENRANK_API_KEY=grk_... npm run atlas            # about 310 calls, 11 minutes at 28 a minute
  *   npm run atlas -- --force         # same week again, after editing data/fields.json
  *   npm run atlas -- --from-cache    # rebuild from .atlas-cache without any call
  *
  * GenRank.com publishes a new Korean edition once a week and asks readers to keep what they read and
- * show it from their own store, so visitors never spend API quota on walking.
+ * show it from their own store, so visitors never spend API quota on exploring.
+ *
+ * Run `npm run plan` afterwards to redraw the maps.
  *
  * What is kept is what the map draws, not the index: things ranked in two or more of the fields in
  * data/fields.json, plus the ten best known things of each field. Raw responses stay in .atlas-cache
@@ -55,9 +57,9 @@ async function main() {
     graphs.push(await read(`${dir}/${f}`, CategoryGraphResponse, () => api.fieldNetwork(f)));
     if (graphs.length % 25 === 0) console.log(`${graphs.length}/${fields.length}`);
   }
-  const atlas = buildAtlas({ week, categories, models, graphs, previous });
+  const atlas = buildAtlas({ week, categories, models, graphs });
   writeFileSync(OUT, JSON.stringify(atlas));
-  console.log(`week ${week}: ${Object.keys(atlas.fields).length} fields, ${Object.keys(atlas.things).length} things in two or more fields, ${atlas.fresh.length} new crossings, ${client.usage.calls} calls`);
+  console.log(`week ${week}: ${Object.keys(atlas.fields).length} fields, ${Object.keys(atlas.things).length} names kept, ${client.usage.calls} calls`);
 }
 
 async function read<T>(name: string, schema: { parse: (v: unknown) => T }, fetcher: () => Promise<T>): Promise<T> {

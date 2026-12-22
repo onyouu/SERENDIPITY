@@ -28,6 +28,8 @@ jobs:
             exit 1
           fi
           npm run atlas
+      - name: Redraw the maps when the week changed
+        run: git diff --quiet -- data/atlas.json || npm run plan
       # A broken or thin week never replaces a good one.
       - run: npm test
       - run: npm run build
@@ -36,5 +38,5 @@ jobs:
           git diff --quiet -- data/atlas.json && { echo "Still the same week."; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update the atlas to the week of $(node -p "require('./data/atlas.json').week")" -- data/atlas.json
+          git commit -m "Update the atlas to the week of $(node -p "require('./data/atlas.json').week")" -- data/atlas.json data/plans.json
           git push

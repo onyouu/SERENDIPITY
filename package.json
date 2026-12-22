@@ -12,7 +12,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "atlas": "tsx scripts/build-atlas.ts",
-    "eval": "tsx scripts/evaluate.ts"
+    "plan": "tsx scripts/plan-map.ts"
   },
   "dependencies": {
     "next": "^16.5.3",

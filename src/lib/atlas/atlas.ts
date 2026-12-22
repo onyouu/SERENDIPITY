@@ -1,5 +1,5 @@
 import { Taxonomy } from "../engine/taxonomy";
-import type { AtlasData, AtlasThing, TopRow } from "./types";
+import type { AtlasData, AtlasThing } from "./types";
 
 export interface Crossing {
   id: string;
@@ -22,6 +22,7 @@ export class Atlas {
     for (const [id, thing] of Object.entries(data.things)) {
       this.bySlug.set(thing.slug, id);
       const places = Object.keys(thing.in);
+      if (places.length < 2) continue;
       places.forEach((a, i) => places.slice(i + 1).forEach((b) => this.pairs.set(pair(a, b), (this.pairs.get(pair(a, b)) ?? 0) + 1)));
       for (const f of places) {
         (this.byField.get(f) ?? this.byField.set(f, []).get(f)!).push({ id, thing });
@@ -47,8 +48,29 @@ export class Atlas {
     return this.data.fields[key]?.ko ?? key;
   }
 
-  top(key: string): TopRow[] {
-    return this.data.fields[key]?.top ?? [];
+  /** Parts of the tree directly below a key; the twelve areas for null. Only parts that lead to a field that was read. */
+  children(key: string | null): string[] {
+    return Object.keys(this.data.fields).filter((k) => this.data.fields[k].parent === key);
+  }
+
+  /** Lines of the map one level below a key. A group with a single field in it is that field. */
+  parts(key: string | null): string[] {
+    return this.children(key).map((k) => {
+      let at = k;
+      while (!this.isField(at) && this.children(at).length === 1) at = this.children(at)[0];
+      return at;
+    });
+  }
+
+  /** Every field at or below a key. */
+  under(key: string): string[] {
+    const own = this.isField(key) ? [key] : [];
+    return [...own, ...this.children(key).flatMap((k) => this.under(k))];
+  }
+
+  /** The best known things of a field, best rank first. */
+  top(key: string): Crossing[] {
+    return (this.data.fields[key]?.top ?? []).map((id) => ({ id, thing: this.data.things[id] }));
   }
 
   thing(id: string): AtlasThing | undefined {

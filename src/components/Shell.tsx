@@ -2,51 +2,33 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getAtlas } from "@/lib/atlas";
 
-export function Shell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
-  const width = wide ? "max-w-5xl" : "max-w-3xl";
+/** Frame of the pages that are read, not explored. */
+export function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b-4 border-ink bg-sign">
-        <div className={`mx-auto flex ${width} items-center justify-between gap-3 px-4 py-3 sm:px-6`}>
+    <div className="flex min-h-dvh flex-col bg-paper">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3">
           <Link href="/" className="text-lg font-bold tracking-tight">
             Serendipity
           </Link>
-          <nav aria-label="주요 메뉴" className="flex text-sm text-ink-2">
-            {[
-              ["/lines", "분야"],
-              ["/log", "내 기록"],
-              ["/about", "찾는 방법"],
-            ].map(([href, label]) => (
-              <Link key={href} href={href} className="px-2 py-2 hover:text-ink hover:underline sm:px-3">
-                {label}
-              </Link>
-            ))}
-          </nav>
+          <Link href="/" className="py-2 text-sm text-ink-2 hover:underline">
+            지도로 돌아가기
+          </Link>
         </div>
       </header>
-      <main className={`mx-auto w-full ${width} flex-1 px-4 pt-6 pb-16 sm:px-6 sm:pt-10`}>{children}</main>
-      <footer className="border-t border-line bg-sign">
-        <div className={`mx-auto flex ${width} flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-5 text-sm text-ink-2 sm:px-6`}>
-          <Source />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-10 pb-16">{children}</main>
+      <footer className="border-t border-line">
+        <p className="mx-auto max-w-3xl px-5 py-5 text-sm text-ink-3">
+          측정 출처:{" "}
+          <a href="https://www.genrank.com/ko-kr" className="underline" target="_blank" rel="noopener noreferrer">
+            GenRank.com
+          </a>{" "}
+          ({getAtlas().week} 주).{" "}
           <a href="https://github.com/onyouu/SERENDIPITY" className="underline" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
-        </div>
+        </p>
       </footer>
     </div>
-  );
-}
-
-/** Attribution with the measured week, shown wherever figures are. */
-export function Source() {
-  const { data } = getAtlas();
-  return (
-    <p>
-      출처:{" "}
-      <a href="https://www.genrank.com/ko-kr" className="underline" target="_blank" rel="noopener noreferrer">
-        GenRank.com
-      </a>{" "}
-      ({data.week} 주 측정). 연결은 Serendipity가 했습니다.
-    </p>
   );
 }
