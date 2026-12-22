@@ -35,6 +35,20 @@ export function oddTransfers(atlas: Atlas, limit: number): Step[] {
   return out.flatMap((x) => stepsOf(atlas, [{ from: x.from, via: x.id, to: x.to }]));
 }
 
+/** Things that entered a second field's ranking this week. Empty until a second weekly edition exists. */
+export function newTransfers(atlas: Atlas, limit: number) {
+  const seen = new Set<string>();
+  return atlas.data.fresh
+    .flatMap(([id, field]) => {
+      const thing = atlas.thing(id);
+      const place = thing?.in[field];
+      return thing && place && atlas.isField(field) ? [{ id, thing, field, rank: place[0], answers: place[1] }] : [];
+    })
+    .sort((a, b) => b.answers - a.answers || a.rank - b.rank)
+    .filter((x) => !seen.has(x.id) && seen.add(x.id))
+    .slice(0, limit);
+}
+
 const EVERYDAY = ["content-", "places-", "products-", "people-", "events-", "activities-"];
 
 /** The same route for everyone on one day: a busy everyday field, walked with three changes. */

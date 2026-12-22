@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { Atlas } from "@/lib/atlas/atlas";
 import { buildAtlas } from "@/lib/atlas/build";
 import { rankHistory } from "@/lib/engine/history";
+import { newTransfers } from "@/lib/engine/highlights";
 import { calendarFile } from "@/lib/engine/calendar";
 import { actionFor } from "@/lib/engine/actions";
 import type { EntityOverviewResponse } from "@/lib/genrank/schemas";
+import { data, small } from "./fixture";
 
 const categories = { categories: ["p", "a", "b"].map((key) => ({ key, name_ko: key.toUpperCase(), level: key === "p" ? 1 : 2, parent_key: key === "p" ? null : "p" })) };
 const node = (id: string, rank: number, answers: number, name = id) => ({ id, slug: `${id}-s`, name, rank, answers });
@@ -27,6 +30,15 @@ describe("building the atlas", () => {
     expect(buildAtlas({ ...base, graphs: [a, b], previous: before }).fresh).toEqual([["x", "a"], ["x", "b"]]);
     const onlyA = buildAtlas({ ...base, week: "2026-12-13", graphs: [graph("a", [node("solo", 1, 9)])] });
     expect(buildAtlas({ ...base, graphs: [a, b], previous: onlyA }).fresh).toEqual([["x", "a"]]);
+  });
+});
+
+describe("what is new on the first screen", () => {
+  it("names each thing once, the best answered first, and nothing in the first edition", () => {
+    expect(newTransfers(small(), 5)).toEqual([]);
+    const next = structuredClone(data);
+    next.fresh = [["y", "b1"], ["x", "b1"], ["x", "a1"], ["gone", "a1"]];
+    expect(newTransfers(new Atlas(next), 5).map((x) => [x.id, x.field, x.rank])).toEqual([["x", "a1", 1], ["y", "b1", 3]]);
   });
 });
 

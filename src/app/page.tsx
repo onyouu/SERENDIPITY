@@ -3,7 +3,8 @@ import { LineBadge, RouteDiagram, tripHref } from "@/components/RouteDiagram";
 import { RouteForm } from "@/components/RouteForm";
 import { Shell } from "@/components/Shell";
 import { getAtlas } from "@/lib/atlas";
-import { oddTransfers, routeOfTheDay, today } from "@/lib/engine/highlights";
+import { fieldNode, thingNode } from "@/lib/engine/present";
+import { newTransfers, oddTransfers, routeOfTheDay, today } from "@/lib/engine/highlights";
 
 // The route of the day changes at midnight in Korea.
 export const revalidate = 1800;
@@ -13,6 +14,7 @@ const EXAMPLES = ["등산", "K-Pop", "웹툰", "다이소", "보드게임", "커
 export default function Home() {
   const atlas = getAtlas();
   const daily = routeOfTheDay(atlas, today());
+  const fresh = newTransfers(atlas, 6);
   const odd = oddTransfers(atlas, 8);
   return (
     <Shell wide>
@@ -52,6 +54,25 @@ export default function Home() {
           </section>
         )}
       </div>
+
+      {fresh.length > 0 && (
+        <section className="mt-16" aria-labelledby="fresh">
+          <h2 id="fresh" className="text-xl font-bold">
+            이번 주 새로 열린 환승역
+          </h2>
+          <p className="mt-1 text-ink-2">지난주에는 없던 분야의 순위에 이번 주 처음 보인 것들입니다.</p>
+          <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
+            {fresh.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line py-3">
+                <Link href={thingNode(atlas, x.id).href} className="text-lg font-bold hover:underline">
+                  {x.thing.name}
+                </Link>
+                <LineBadge line={fieldNode(atlas, x.field)} /> {x.rank}위
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="mt-16" aria-labelledby="odd">
         <h2 id="odd" className="text-xl font-bold">

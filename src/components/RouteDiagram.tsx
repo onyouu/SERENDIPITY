@@ -5,7 +5,7 @@ import { RankTrend } from "./RankTrend";
 
 export function LineBadge({ line, prefix }: { line: GNode; prefix?: string }) {
   return (
-    <Link href={line.href} className="inline-block px-2.5 py-0.5 text-[15px] font-semibold text-white hover:underline" style={{ background: line.color }}>
+    <Link href={line.href} className="inline-block px-2.5 py-0.5 text-[15px] font-bold text-white hover:underline" style={{ background: line.color }}>
       {prefix}
       {line.label}
     </Link>
@@ -78,7 +78,7 @@ export function RouteDiagram({ steps, tryouts, week, trend = false }: { steps: S
                 <External href={t.url} className="text-ink-2">
                   GenRank
                 </External>
-                <a href={t.action.href} target="_blank" rel="noopener noreferrer" className="border-2 border-ink px-3 py-1.5 font-semibold hover:bg-ink hover:text-white">
+                <a href={t.action.href} target="_blank" rel="noopener noreferrer" className="border-2 border-ink px-3 py-1.5 font-bold hover:bg-ink hover:text-white">
                   {t.action.label}
                 </a>
               </span>
@@ -94,7 +94,7 @@ export function RouteDiagram({ steps, tryouts, week, trend = false }: { steps: S
 export function RouteStrip({ steps }: { steps: Step[] }) {
   return (
     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[15px]">
-      <span className="px-2 font-semibold text-white" style={{ background: steps[0].from.color }}>
+      <span className="px-2 font-bold text-white" style={{ background: steps[0].from.color }}>
         {steps[0].from.label}
       </span>
       {steps.map((s) => (
@@ -103,7 +103,7 @@ export function RouteStrip({ steps }: { steps: Step[] }) {
             <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full border-[3px] border-ink bg-sign" />
             {s.via.label}
           </span>
-          <span className="px-2 font-semibold text-white" style={{ background: s.to.color }}>
+          <span className="px-2 font-bold text-white" style={{ background: s.to.color }}>
             {s.to.label}
           </span>
         </span>

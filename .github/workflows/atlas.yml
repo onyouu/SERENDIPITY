@@ -1,0 +1,40 @@
+name: Weekly atlas
+# Sunday's API limits are lower, so the new week is read on Monday 01:20 in Korea. Wednesday is a second
+# chance; when the week is already held it costs one call.
+on:
+  schedule:
+    - cron: "20 16 * * 0,2"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: atlas
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Read this week's rankings
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          if [ -z "$GENRANK_API_KEY" ]; then
+            echo "::error::Add GENRANK_API_KEY under Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+          npm run atlas
+      # A broken or thin week never replaces a good one.
+      - run: npm test
+      - run: npm run build
+      - name: Commit the new week
+        run: |
+          git diff --quiet -- data/atlas.json && { echo "Still the same week."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the atlas to the week of $(node -p "require('./data/atlas.json').week")" -- data/atlas.json
+          git push

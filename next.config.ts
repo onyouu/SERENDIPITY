@@ -9,6 +9,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Addresses of the first version that may still be shared somewhere.
+  async redirects() {
+    return [
+      { source: "/explore", destination: "/", permanent: false },
+      { source: "/idea", destination: "/", permanent: false },
+      { source: "/notes", destination: "/log", permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

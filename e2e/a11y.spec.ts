@@ -1,28 +1,28 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const q = encodeURIComponent("혼자 공부하는 학생들을 위한 서비스를 만들고 싶어");
+const from = `/route?from=${encodeURIComponent("등산")}`;
+const nothing = `/route?from=${encodeURIComponent("zzqx qqqv")}`;
 
-for (const [name, url] of [
-  ["landing", "/"],
-  ["about", "/about"],
-  ["notes", "/notes"],
-] as const) {
-  test(`no WCAG A/AA violations: ${name}`, async ({ page }) => {
+async function audit(page: import("@playwright/test").Page) {
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+}
+
+for (const url of ["/", from, nothing, "/lines", "/line/products-food-coffee", "/log", "/about", "/nowhere"]) {
+  test(`no WCAG A/AA violations: ${decodeURIComponent(url)}`, async ({ page }) => {
     await page.goto(url);
-    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+    await audit(page);
   });
 }
 
-test("no WCAG A/AA violations: explore and idea card", async ({ page }) => {
-  await page.goto("/explore?q=" + q);
-  const spark = page.getByRole("button", { name: "이 연결로 아이디어 만들기" }).first();
-  await expect(spark).toBeVisible({ timeout: 20_000 });
-  let r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
-  await spark.click();
-  await expect(page.getByRole("dialog")).toBeVisible({ timeout: 20_000 });
-  r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+test("no WCAG A/AA violations: trip and station", async ({ page }) => {
+  await page.goto(from);
+  await page.getByRole("link", { name: "이 노선으로 약속 잡기" }).click();
+  await expect(page.getByRole("button", { name: "이걸로 정하기" })).toBeVisible();
+  await audit(page);
+  await page.goto("/");
+  await page.getByRole("region", { name: "이번 주 뜻밖의 환승역" }).locator("a[href^='/station/']").first().click();
+  await expect(page).toHaveURL(/\/station\//);
+  await audit(page);
 });

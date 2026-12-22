@@ -17,5 +17,5 @@ export async function searchLive(atlas: Atlas, api: Api, text: string): Promise<
       out.set(c.key, { key: c.key, via: via && atlas.thing(via)!.in[c.key] ? via : undefined, label: atlas.fieldName(c.key), score: e.match?.score ?? 0, reason: `${josa(e.name, "이/가")} 순위에 있는 분야`, exits: atlas.crossings(c.key).length });
     }
   }
-  return [...out.values()].sort((a, b) => Number(b.exits > 0) - Number(a.exits > 0) || b.score - a.score).slice(0, 6);
+  return [...out.values()].sort((a, b) => Number(!!b.via) - Number(!!a.via) || Number(b.exits > 0) - Number(a.exits > 0) || b.score - a.score).slice(0, 6);
 }

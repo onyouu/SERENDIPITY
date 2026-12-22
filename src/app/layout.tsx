@@ -3,7 +3,7 @@ import { IBM_Plex_Sans_KR } from "next/font/google";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const plex = IBM_Plex_Sans_KR({ weight: ["400", "600", "700"], subsets: ["latin"], variable: "--font-plex", display: "swap", preload: false });
+const plex = IBM_Plex_Sans_KR({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-plex", display: "swap", preload: false });
 
 const description = "좋아하는 것을 적으면, 여러 분야의 AI 답변 순위에 함께 오른 것들을 환승역 삼아 낯선 분야까지 가는 길을 찾아 줍니다. 도착하면 오늘 해 볼 하나를 고릅니다.";
 

@@ -12,9 +12,9 @@ export function RankTrend({ thing, fields }: { thing: string; fields: Array<{ ke
     const stop = new AbortController();
     fetch(`/api/history?thing=${encodeURIComponent(thing)}`, { signal: stop.signal })
       .then(async (r) => {
-        if (r.status === 503) return setState({ s: "off" });
-        if (!r.ok) return setState({ s: "busy" });
-        setState({ s: "ready", lines: (await r.json()).lines });
+        // Read the answer even when it is an error; an unread one keeps the connection open.
+        const body = await r.json();
+        setState(r.ok ? { s: "ready", lines: body.lines } : { s: r.status === 503 ? "off" : "busy" });
       })
       .catch(() => !stop.signal.aborted && setState({ s: "busy" }));
     return () => stop.abort();
@@ -29,12 +29,30 @@ export function RankTrend({ thing, fields }: { thing: string; fields: Array<{ ke
   });
   if (!shown.length) return null;
   return (
-    <ul className="text-sm text-ink-2">
+    <ul className="mt-1 text-sm text-ink-2">
       {shown.map((f) => (
-        <li key={f.key}>
-          {f.label} 순위 흐름: {f.points.map((p) => `${Number(p.week.slice(5, 7))}/${Number(p.week.slice(8))} ${p.rank}위`).join(" → ")}
+        <li key={f.key} className="flex flex-wrap items-center gap-x-2">
+          <Spark ranks={f.points.map((p) => p.rank)} />
+          <span>
+            {f.label} {f.points.map((p) => p.rank).join(", ")}위 <span className="text-ink-3">({day(f.points[0].week)}부터 매주)</span>
+          </span>
         </li>
       ))}
     </ul>
+  );
+}
+
+const day = (week: string) => `${Number(week.slice(5, 7))}/${Number(week.slice(8))}`;
+
+/** Up is a better rank. The numbers beside it say the same thing, so it is hidden from screen readers. */
+function Spark({ ranks }: { ranks: number[] }) {
+  const [min, max] = [Math.min(...ranks), Math.max(...ranks)];
+  const at = ranks.map((r, i) => [4 + (i * 40) / (ranks.length - 1), max === min ? 9 : 4 + ((r - min) * 10) / (max - min)]);
+  const [x, y] = at[at.length - 1];
+  return (
+    <svg width="48" height="18" viewBox="0 0 48 18" aria-hidden="true" className="shrink-0">
+      <polyline points={at.map((p) => p.join()).join(" ")} fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx={x} cy={y} r="3" fill="currentColor" />
+    </svg>
   );
 }

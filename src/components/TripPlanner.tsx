@@ -96,10 +96,10 @@ export function TripPlanner({ picks, path, names, fields }: { picks: Pick[]; pat
         <button type="button" onClick={save} className="bg-ink px-5 py-2.5 font-bold text-white hover:bg-ink-2">
           이걸로 정하기
         </button>
-        <button type="button" onClick={calendar} className="border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-white">
+        <button type="button" onClick={calendar} className="border-2 border-ink px-4 py-2 font-bold hover:bg-ink hover:text-white">
           캘린더에 넣기
         </button>
-        <button type="button" onClick={share} className="border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-white">
+        <button type="button" onClick={share} className="border-2 border-ink px-4 py-2 font-bold hover:bg-ink hover:text-white">
           공유하기
         </button>
       </div>

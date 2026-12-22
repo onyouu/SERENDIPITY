@@ -46,7 +46,12 @@ export function TripLog({ total }: { total: number }) {
                 </span>
               </label>
             </div>
-            <div className="flex gap-4 text-[15px]">
+            <div className="flex flex-wrap gap-4 text-[15px]">
+              {t.done && (
+                <Link href={`/route?f=${t.fields[t.fields.length - 1]}&n=3`} className="py-1 font-bold underline">
+                  내린 곳에서 이어 타기
+                </Link>
+              )}
               <a href={t.action} target="_blank" rel="noopener noreferrer" className="py-1 underline">
                 찾아보기
               </a>

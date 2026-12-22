@@ -48,7 +48,7 @@ body {
   position: absolute;
   left: 0.75rem;
   top: 0;
-  bottom: 0;
+  bottom: -1px; /* no hairline between colours on high-density screens */
   width: 0.5rem;
   background: var(--track);
 }
@@ -72,8 +72,8 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .route-in > * {
-    animation: ride 420ms ease-out both;
-    animation-delay: calc(var(--i, 0) * 110ms);
+    animation: ride 300ms ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
   }
   @keyframes ride {
     from {
