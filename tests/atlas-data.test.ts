@@ -70,6 +70,21 @@ describe("maps of the committed atlas", () => {
     // Zooming in reveals names.
     expect(placeLabels(views[0], 1.2, () => 11).labels.length).toBeGreaterThanOrEqual(placeLabels(views[0], 0.4, () => 11).labels.length);
   });
+  it("links every view to the GenRank.com pages it is drawn from", () => {
+    const views = [...levels(), at("line", "products-food-coffee"), at("station", "템플스테이"), at("path", "템플스테이", "스타벅스")];
+    for (const v of views) {
+      expect(v.panel.sources.length, v.at).toBeGreaterThan(0);
+      expect(new Set(v.panel.sources.map((s) => s.url)).size, v.at).toBe(v.panel.sources.length);
+      for (const s of v.panel.sources) expect(s.url).toMatch(/^https:\/\/www\.genrank\.com\/ko-kr\/[ce]\/.+/);
+    }
+  });
+  it("shows names of two worlds on the first map, and other ways to follow", () => {
+    const { finds, others, discovery } = at().panel;
+    expect(finds).toHaveLength(4);
+    for (const f of finds!) expect(f.fields[0].area).not.toBe(f.fields[1].area);
+    expect(others).toHaveLength(3);
+    expect(others!.map((o) => o.at)).not.toContain(discovery!.at);
+  });
   it("has a discovery for every day, across three areas, that opens as a way on the map", () => {
     expect(discoveries(atlas).length).toBeGreaterThan(6);
     for (let d = 1; d <= 14; d++) {

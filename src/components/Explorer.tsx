@@ -69,6 +69,7 @@ export function Explorer({ first, week }: { first: MapView; week: string }) {
         setView(v);
         document.title = v.kind === "world" ? "Serendipity: AI가 이어 놓은 세계의 지도" : `${v.title} | Serendipity`;
         title.current?.focus({ preventScroll: true });
+        title.current?.closest("aside")?.scrollTo(0, 0); // a new place is read from its name
       },
       () => !stale && setFailed(true),
     );

@@ -56,6 +56,29 @@ test("the discovery of the day opens as a way on the map", async ({ page }) => {
   expect(await map(page).getByRole("link", { name: /노선으로 들어가기/ }).count()).toBeGreaterThanOrEqual(3);
 });
 
+test("a way can be handed on, and followed further", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "phones open their own share sheet");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.getByRole("link", { name: "이 길을 지도에서 보기" }).click();
+  await expect(page).toHaveURL(/\/path\//);
+  await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
+  await page.getByRole("button", { name: "공유하기" }).click();
+  await expect(page.getByText("주소를 복사했습니다.")).toBeVisible();
+  expect(decodeURI(await page.evaluate(() => navigator.clipboard.readText()))).toBe(decodeURI(page.url()));
+  // A new place is read from its name, however far down the last one was.
+  await page.getByRole("complementary").evaluate((el) => el.scrollTo(0, 9999));
+  await page.getByRole("navigation", { name: "지금 있는 곳" }).getByRole("link", { name: "전체 지도" }).click();
+  await expect(title(page)).toHaveText("AI가 이어 놓은 세계");
+  await expect.poll(() => page.getByRole("complementary").evaluate((el) => el.scrollTop)).toBe(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/path\//);
+  const picture = await page.request.get((await page.getByRole("link", { name: "그림으로 저장" }).getAttribute("href"))!);
+  expect(picture.headers()["content-type"]).toBe("image/png");
+  await page.getByRole("button", { name: "마지막 역에서 더 이어 가기" }).click();
+  await expect(page.getByRole("combobox", { name: "이어 볼 이름" })).toBeFocused();
+});
+
 test("ranks appear only when the basis is opened, with links to GenRank.com", async ({ page }) => {
   await page.goto(station("템플스테이"));
   await expect(page.getByText(/답변 \d+건/).first()).toBeHidden();

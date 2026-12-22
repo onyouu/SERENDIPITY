@@ -1,5 +1,6 @@
 import type { Atlas } from "../atlas/atlas";
-import { isDirectory, joinQuality } from "./quality";
+import { josa } from "../engine/josa";
+import { isDirectory, joinQuality, joinsBetween, varied, type Join } from "./quality";
 import type { Discovery } from "./types";
 import { fieldTag, pathAt, stationId, thingTag } from "./views";
 
@@ -76,13 +77,40 @@ export function discoveries(atlas: Atlas): Chain[] {
 export function discoveryOfTheDay(atlas: Atlas, day: string): Discovery | null {
   const list = discoveries(atlas);
   if (!list.length) return null;
-  const c = list[Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000) % list.length];
+  return discoveryAt(atlas, day, 0);
+}
+
+/** Ways that were shown before this one, so that somebody who liked it has more to follow. */
+export function otherDiscoveries(atlas: Atlas, day: string, n: number): Array<{ name: string; at: string }> {
+  return Array.from({ length: Math.min(n, discoveries(atlas).length - 1) }, (_, i) => {
+    const d = discoveryAt(atlas, day, i + 1);
+    const [a, z] = [d.stops[0].name, d.stops[d.stops.length - 1].name];
+    return { name: `${josa(a, "과/와")} ${z}`, at: d.at };
+  });
+}
+
+function discoveryAt(atlas: Atlas, day: string, back: number): Discovery {
+  const list = discoveries(atlas);
+  const c = list[(Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000) - back) % list.length];
   const ids = [c.ends[0], c.hops[0].via, c.hops[1].via, c.ends[1]];
   return {
     stops: ids.map((id) => thingTag({ id, thing: atlas.data.things[id] })),
     fields: [c.hops[0].from, c.hops[0].to, c.hops[1].to].map((f) => fieldTag(atlas, f)),
     at: pathAt(ids.map((id) => atlas.data.things[id].slug)),
+    day,
+    fact: `${josa(atlas.data.things[ids[0]].name, "과/와")} ${josa(atlas.data.things[ids[3]].name, "은/는")} 이 지도의 어떤 노선에도 함께 있지 않습니다. 두 번 갈아타면 만납니다.`,
   };
+}
+
+/** Names that stand in two far apart areas at once, a few a day. */
+export function doubles(atlas: Atlas, day: string, n: number): Join[] {
+  const areas = atlas.parts(null);
+  // A product and the service that sells it are neighbours, not two worlds.
+  const trade = (k: string) => k === "products" || k === "services";
+  const all = areas.flatMap((a, i) => areas.slice(i + 1).filter((b) => !(trade(a) && trade(b))).flatMap((b) => joinsBetween(atlas, a, b).filter((j) => plain(j.a) && plain(j.b) && j.quality > 0.35).slice(0, 4)));
+  const best = varied(all, n * 3, 2);
+  const start = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000) * n;
+  return best.length <= n ? best : Array.from({ length: n }, (_, i) => best[(start + i) % best.length]);
 }
 
 /** Today in Korea, YYYY-MM-DD. */

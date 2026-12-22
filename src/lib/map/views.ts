@@ -2,12 +2,12 @@ import type { Atlas, Crossing } from "../atlas/atlas";
 import { josa } from "../engine/josa";
 import { lineColor } from "../engine/lines";
 import { fieldUrl, thingUrl } from "../genrank/links";
-import { discoveryOfTheDay } from "./discovery";
+import { discoveryOfTheDay, doubles, otherDiscoveries } from "./discovery";
 import { along, crossings, dist, toLine } from "./geometry";
 import type { Plan } from "./plan";
 import { exits, joinQuality, joinsBetween, THIN, varied, type Join } from "./quality";
 import { findPath } from "./path";
-import type { Evidence, FieldTag, MapLine, MapStop, MapView, Point, Tag } from "./types";
+import type { Evidence, FieldTag, MapLine, MapStop, MapView, Point, Source, Tag } from "./types";
 import { WORLD } from "./world";
 
 export type Plans = Record<string, Plan>;
@@ -53,11 +53,18 @@ function world(atlas: Atlas, day: string): MapView {
   const keys = atlas.parts(null).filter((k) => WORLD.lines[k]);
   const net = network(atlas, WORLD, keys, (k) => lineColor(k), 0);
   const discovery = discoveryOfTheDay(atlas, day);
+  const finds = doubles(atlas, day, 4);
   return {
     at: "/", kind: "world", title: "AI가 이어 놓은 세계", up: null, crumbs: [], size: WORLD.size, ...net,
     panel: {
       lead: "AI가 답할 때 여러 분야에서 함께 떠올리는 이름이 있습니다. 그 이름을 환승역으로 삼아 분야들을 이은 지도입니다. 노선이나 역을 눌러 들어가 보세요.",
       discovery: discovery ?? undefined,
+      others: otherDiscoveries(atlas, day, 3),
+      finds: finds.map((j) => find(atlas, j)),
+      sources: [
+        ...(discovery ? [...discovery.fields.map((f) => ({ label: f.name, url: fieldUrl(f.at!.split("/")[2]) })), ...discovery.stops.map((s) => ({ label: s.name, url: thingUrl(decodeURIComponent(s.at!.split("/")[2])) }))] : []),
+        ...sourcesOf(finds),
+      ].filter((s, i, all) => all.findIndex((x) => x.url === s.url) === i),
     },
   };
 }
@@ -72,10 +79,12 @@ function area(atlas: Atlas, plan: Plan, key: string): MapView {
     panel: {
       lead: out.length ? "이 안에만 있는 줄 알았던 이름이 바깥의 이런 분야에서도 나옵니다." : "이번 주에는 바깥 분야와 함께 쓰는 이름이 없습니다.",
       finds: out.map((j) => find(atlas, j)),
+      sources: [{ label: name, url: fieldUrl(key) }, ...sourcesOf(out)],
     },
   };
 }
 
+const sourcesOf = (joins: Join[]): Source[] => joins.map((j) => ({ label: j.thing.name, url: thingUrl(j.thing.slug) }));
 const find = (atlas: Atlas, j: Join) => ({ stop: thingTag(j), fields: [fieldTag(atlas, j.a), fieldTag(atlas, j.b)] });
 
 /** Lines from a plan, one transfer where two of them cross, and a few stations of their own in the gaps. */
@@ -171,6 +180,7 @@ function line(atlas: Atlas, key: string): MapView {
         ? "나란한 역일수록 같은 답변에 함께 나오는 이름입니다. 갈라지는 길은 같은 이름이 있는 다른 분야로 이어집니다."
         : "나란한 역일수록 같은 답변에 함께 나오는 이름입니다. 이번 주에는 다른 분야와 함께 쓰는 이름이 없습니다.",
       finds: joins.slice(0, 5).map((j) => find(atlas, j)),
+      sources: [{ label: tag.name, url: fieldUrl(key) }, ...sourcesOf(joins.slice(0, 5))],
       evidence: {
         rows: atlas.top(key).flatMap(({ thing: t }) => (t.in[key] ? [{ label: t.name, key: t.slug, rank: t.in[key][0], answers: t.in[key][1], url: thingUrl(t.slug), near: [] }] : [])),
       },
@@ -184,7 +194,7 @@ export function bare(atlas: Atlas, key: string, lead: string): MapView {
   return {
     at: `/line/${key}`, kind: "line", title: tag.name, up: upOf(atlas, key), crumbs: crumbs(atlas, key), size: [900, 560],
     lines: [{ key, name: tag.name, color: tag.color, at: null, points: [[120, 280], [780, 280]], plate: [120, 280] }], stops: [],
-    panel: { lead, elsewhere: fieldUrl(key) },
+    panel: { lead, elsewhere: fieldUrl(key), sources: [{ label: tag.name, url: fieldUrl(key) }] },
   };
 }
 
@@ -266,6 +276,7 @@ function station(atlas: Atlas, id: string): MapView {
       })),
       caution: fields.length > 1 && thin.length ? `${thin.slice(0, 2).map((f) => atlas.fieldName(f)).join(", ")}에서는 언급이 적어, 우연히 섞였거나 이름만 같은 것일 수 있습니다.` : undefined,
       evidence: evidenceOf(atlas, id, fields),
+      sources: [{ label: t.name, url: thingUrl(t.slug) }, ...shown.map((f) => ({ label: atlas.fieldName(f), url: fieldUrl(f) }))],
     },
   };
 }
@@ -311,7 +322,7 @@ function route(atlas: Atlas, through: string[]): MapView {
     return {
       ...base, size: [1080, 600], lines: [],
       stops: [from, to].map((id, i) => ({ id, name: atlas.data.things[id].name, p: C[i], colors: [lineColor(atlas.tax.topOf(Object.keys(atlas.data.things[id].in)[0]))], lines: [], transfer: false, at: stationAt(atlas.data.things[id].slug), weight: 9 })),
-      panel: { lead: "이번 주 지도에서는 둘을 잇는 길을 찾지 못했습니다. 없는 연결을 지어내지 않고 그대로 보여 드립니다." },
+      panel: { lead: "이번 주 지도에서는 둘을 잇는 길을 찾지 못했습니다. 없는 연결을 지어내지 않고 그대로 보여 드립니다.", sources: things.map((t) => ({ label: t.name, url: thingUrl(t.slug) })) },
     };
   }
   // Level track with a 45 degree step at every change of line.
@@ -334,6 +345,7 @@ function route(atlas: Atlas, through: string[]): MapView {
     }),
     panel: {
       lead: rides.length === 1 ? "같은 분야에 함께 있는 이름입니다." : `${rides.length - 1}번 갈아타면 만납니다. 갈아타는 역은 두 분야에 모두 있는 이름입니다.`,
+      sources: [...rides.map((r) => ({ label: atlas.fieldName(r.field), url: fieldUrl(r.field) })), ...ids.map((id) => ({ label: atlas.data.things[id].name, url: thingUrl(atlas.data.things[id].slug) }))],
       rides: rides.map((r) => ({ field: fieldTag(atlas, r.field), from: thingTag({ id: r.from, thing: atlas.data.things[r.from] }), to: thingTag({ id: r.to, thing: atlas.data.things[r.to] }) })),
       evidence: {
         rows: rides.flatMap((r) => [r.from, r.to].map((id) => {

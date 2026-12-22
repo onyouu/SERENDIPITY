@@ -40,17 +40,31 @@ export function MapPanel({ view, visited, go, week, titleRef, failed, waiting }:
 
       {p.discovery && (
         <section className="mt-7" aria-labelledby="daily">
-          <h2 id="daily" className="font-bold">오늘의 발견</h2>
+          <h2 id="daily" className="font-bold">오늘의 발견 <span className="ml-1 text-sm font-normal text-ink-3">{date(p.discovery.day)}, 매일 하나씩</span></h2>
+          <p className="mt-1.5">{p.discovery.fact}</p>
           <Ride stops={p.discovery.stops} fields={p.discovery.fields} To={To} Field={Field} />
           <a href={p.discovery.at} onClick={(e) => plain(e) && (e.preventDefault(), go(p.discovery!.at))} className="mt-4 inline-block rounded-full bg-ink px-5 py-2.5 font-bold text-white">
             이 길을 지도에서 보기
           </a>
+          {!!p.others?.length && (
+            <p className="mt-4 text-[15px]">
+              <span className="text-ink-3">다른 발견: </span>
+              {p.others.map((o, i) => (
+                <span key={o.at}>
+                  {i > 0 && ", "}
+                  <To tag={o} />
+                </span>
+              ))}
+            </p>
+          )}
         </section>
       )}
 
       {p.rides && (
         <div className="mt-6">
           <Ride stops={[p.rides[0].from, ...p.rides.map((r) => r.to)]} fields={p.rides.map((r) => r.field)} To={To} Field={Field} />
+          <Send at={view.at} title={view.title} />
+          <Connect key={view.at} from={p.rides[p.rides.length - 1].to.at!} name={p.rides[p.rides.length - 1].to.name} label="마지막 역에서 더 이어 가기" go={go} />
         </div>
       )}
 
@@ -76,6 +90,7 @@ export function MapPanel({ view, visited, go, week, titleRef, failed, waiting }:
       {p.places && <p className="mt-4 text-sm text-ink-3">노선 이름 아래는 그 분야의 같은 답변에 함께 나온 이름입니다. 원인이나 닮음을 뜻하지는 않습니다.</p>}
       {p.caution && <p className="mt-3 border-l-4 border-mark pl-3 text-[15px]">{p.caution}</p>}
 
+      {!!p.finds?.length && view.kind === "world" && <h2 className="mt-9 font-bold">두 세계에 함께 있는 이름</h2>}
       {!!p.finds?.length && (
         <ul className="mt-6 space-y-4">
           {p.finds.map(({ stop, fields }) => (
@@ -91,7 +106,12 @@ export function MapPanel({ view, visited, go, week, titleRef, failed, waiting }:
         </ul>
       )}
 
-      {view.at.startsWith("/station/") && <Connect from={view.at} name={view.title} go={go} />}
+      {view.at.startsWith("/station/") && (
+        <>
+          <Connect key={view.at} from={view.at} name={view.title} label="다른 이름과 이어 보기" go={go} />
+          <Send at={view.at} title={view.title} />
+        </>
+      )}
       {p.evidence && <Basis key={view.at} e={p.evidence} week={p.week ?? week} />}
 
       {visited.length > 0 && (
@@ -116,6 +136,17 @@ export function MapPanel({ view, visited, go, week, titleRef, failed, waiting }:
           GenRank.com
         </a>{" "}
         ({p.week ?? week} 주). 연결과 배치는 Serendipity의 해석입니다.
+        <span className="mt-2 block">
+          이 화면의 원본:{" "}
+          {p.sources.map((s, i) => (
+            <span key={s.url}>
+              {i > 0 && ", "}
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                {s.label}
+              </a>
+            </span>
+          ))}
+        </span>
       </footer>
     </aside>
   );
@@ -139,12 +170,12 @@ function Ride({ stops, fields, To, Field }: { stops: Tag[]; fields: FieldTag[]; 
   );
 }
 
-function Connect({ from, name, go }: { from: string; name: string; go: Go }) {
+function Connect({ from, name, label, go }: { from: string; name: string; label: string; go: Go }) {
   const [open, setOpen] = useState(false);
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-7 rounded-full border-2 border-ink px-4 py-2 font-bold">
-        다른 이름과 이어 보기
+      <button type="button" onClick={() => setOpen(true)} className="mt-6 mr-2 rounded-full border-2 border-ink px-4 py-2 font-bold">
+        {label}
       </button>
     );
   return (
@@ -154,6 +185,36 @@ function Connect({ from, name, go }: { from: string; name: string; go: Go }) {
     </div>
   );
 }
+
+/** Hands the place on: the share sheet of a phone, or the link where there is none. The picture is drawn from the same map. */
+function Send({ at, title }: { at: string; title: string }) {
+  const [said, setSaid] = useState("");
+  const send = async () => {
+    const url = window.location.origin + at;
+    try {
+      if (navigator.share) await navigator.share({ title: `${title} | Serendipity`, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setSaid("주소를 복사했습니다.");
+      }
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setSaid(`복사하지 못했습니다. 주소: ${url}`);
+    }
+  };
+  return (
+    <>
+      <button type="button" onClick={send} className="mt-6 mr-3 rounded-full border-2 border-ink px-4 py-2 font-bold">
+        공유하기
+      </button>
+      <a href={`/og?at=${encodeURIComponent(at)}`} download="serendipity.png" className="inline-block py-2 underline">
+        그림으로 저장
+      </a>
+      <p role="status" className="mt-2 text-sm text-ink-3 empty:hidden">{said}</p>
+    </>
+  );
+}
+
+const date = (day: string) => `${Number(day.slice(5, 7))}월 ${Number(day.slice(8))}일`;
 
 function Basis({ e, week }: { e: Evidence; week: string }) {
   const [open, setOpen] = useState(false);
