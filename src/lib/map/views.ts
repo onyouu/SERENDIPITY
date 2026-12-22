@@ -87,6 +87,9 @@ function area(atlas: Atlas, plan: Plan, key: string): MapView {
 const sourcesOf = (joins: Join[]): Source[] => joins.map((j) => ({ label: j.thing.name, url: thingUrl(j.thing.slug) }));
 const find = (atlas: Atlas, j: Join) => ({ stop: thingTag(j), fields: [fieldTag(atlas, j.a), fieldTag(atlas, j.b)] });
 
+/** A level with more stations than this reads as a net, not a map. Transfers come first. */
+export const MOST_STOPS = 70;
+
 /** Lines from a plan, one transfer where two of them cross, and a few stations of their own in the gaps. */
 function network(atlas: Atlas, plan: Plan, keys: string[], color: (key: string, i: number) => string, own: number): Pick<MapView, "lines" | "stops"> {
   const lines: MapLine[] = keys.map((key, i) => ({ key, name: atlas.fieldName(key), color: color(key, i), at: partAt(atlas, key), points: plan.lines[key], plate: null }));
@@ -113,9 +116,9 @@ function network(atlas: Atlas, plan: Plan, keys: string[], color: (key: string, 
   });
   keys.forEach((key, i) => {
     const candidates = [...exits(atlas, key, own * 2), ...atlas.under(key).flatMap((f) => atlas.top(f).slice(0, 2))];
-    let left = own;
+    let left = Math.min(own, MOST_STOPS - stops.length);
     for (const p of along(lines[i].points, 40)) {
-      if (!left) break;
+      if (left <= 0) break;
       const clear =
         stops.every((s) => dist(s.p, p) > 100) && lines.every((m, k) => k === i || toLine(p, m.points) > 46) &&
         [lines[i].points[0], lines[i].points[lines[i].points.length - 1]].every((e) => dist(e, p) > 56) && lines[i].points.every((e) => dist(e, p) > 24);

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toLine } from "@/lib/map/geometry";
-import { LABEL_PX, PLATE_PX, placeLabels } from "@/lib/map/labels";
+import { LABEL_PX, PAD, PLATE_PX, placeLabels } from "@/lib/map/labels";
 import type { MapStop, MapView, Point, Tag } from "@/lib/map/types";
 import { plain, type Go } from "./Explorer";
 
@@ -16,7 +16,6 @@ interface Box {
   h: number;
 }
 
-const PAD = 104; // room for name plates that stand past the end of a line
 const READABLE = 0.58;
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 

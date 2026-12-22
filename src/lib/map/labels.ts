@@ -13,6 +13,8 @@ export interface Plate extends Label {
 
 export const LABEL_PX = 14;
 export const PLATE_PX = 13;
+/** Room around the map, in screen pixels, for name plates that stand past the end of a line. */
+export const PAD = 104;
 
 const width = (s: string, px: number) => [...s].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e80 ? 0.98 : c === " " ? 0.3 : 0.6), 0) * px;
 /** "슈카월드 (유튜브 채널)" is 슈카월드 on a map; the full name is in the panel. */
@@ -40,9 +42,12 @@ function crosses([x, y, w, h]: Box, a: Point, b: Point): boolean {
  * Text keeps its size on screen while the map scales, so zooming in makes room and more names
  * appear. Important stations choose their spot first; a name that would cover another stays hidden.
  */
-export function placeLabels(view: Pick<MapView, "lines" | "stops">, k: number, radius: (transfer: boolean) => number): { labels: Label[]; plates: Plate[] } {
+export function placeLabels(view: Pick<MapView, "lines" | "stops" | "size">, k: number, radius: (transfer: boolean) => number): { labels: Label[]; plates: Plate[] } {
   const taken: Box[] = [];
   const plates: Plate[] = [];
+  // Text beyond the room at the side would be cut off by the edge of the screen.
+  const room = PAD * 0.85;
+  const off = ([x, , w]: Box) => x * k < -room || (x + w - view.size[0]) * k > room;
   const dots: Box[] = view.stops.map((s) => {
     const r = radius(s.transfer) + 2 / k;
     return [s.p[0] - r, s.p[1] - r, 2 * r, 2 * r];
@@ -64,7 +69,7 @@ export function placeLabels(view: Pick<MapView, "lines" | "stops">, k: number, r
       const past: Point = dy ? [p[0] + (dx * w) / 4, p[1] + (dy * h) / 2] : [p[0] + (dx * w) / 2, p[1]];
       return [at(past), at(p), at([past[0], past[1] - h * 1.1]), at([past[0], past[1] + h * 1.1])];
     });
-    const cost = (box: Box) => 6 * taken.filter((t) => hit(t, box)).length + 4 * dots.filter((t) => hit(t, box)).length + segments.filter(([a, b]) => !l.points.includes(a) && crosses(box, a, b)).length;
+    const cost = (box: Box) => 9 * Number(off(box)) + 6 * taken.filter((t) => hit(t, box)).length + 4 * dots.filter((t) => hit(t, box)).length + segments.filter(([a, b]) => !l.points.includes(a) && crosses(box, a, b)).length;
     // A branch ends in its plate, so there is only one end to choose from.
     const best = spots.slice(0, l.points.length === 2 && l.points[0] !== l.plate ? 4 : undefined).map((box, n) => ({ box, c: cost(box) + n * 0.1 })).sort((x, y) => x.c - y.c)[0];
     taken.push(best.box);
@@ -87,7 +92,7 @@ export function placeLabels(view: Pick<MapView, "lines" | "stops">, k: number, r
     ];
     let best: { box: Box; cost: number } | null = null;
     spots.forEach((box, n) => {
-      if (taken.some((t) => hit(t, box)) || dots.some((t, m) => m !== i && hit(t, box))) return;
+      if (off(box) || taken.some((t) => hit(t, box)) || dots.some((t, m) => m !== i && hit(t, box))) return;
       const cost = segments.filter(([a, b]) => crosses(box, a, b)).length + n * 0.01;
       if (!best || cost < best.cost) best = { box, cost };
     });
