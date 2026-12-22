@@ -1,6 +1,6 @@
 /**
  * Zod schemas for the subset of the GenRank.com read API v2 that Serendipity uses.
- * Source of truth: https://www.genrank.com/api/v2/docs.md (API version 2.11.2).
+ * Source of truth: https://www.genrank.com/api/v2/docs.md (API version 2.13.1).
  *
  * Schemas are deliberately lenient (unknown keys pass through, most fields are
  * nullable) so that additive API changes never break exploration, while the
@@ -61,32 +61,6 @@ export const CategoryGraphResponse = z.looseObject({
 });
 export type CategoryGraphResponse = z.infer<typeof CategoryGraphResponse>;
 
-export const Question = z.looseObject({
-  id: optStr,
-  slug: str,
-  text: str,
-  intent: optStr,
-  topic: optStr,
-  status: optStr,
-  weeks_measured: optInt,
-});
-export type Question = z.infer<typeof Question>;
-
-export const CategoryQuestionsResponse = z.looseObject({
-  meta: z.unknown().optional(),
-  category: CategoryRef,
-  questions: z.array(Question),
-  total: optInt,
-});
-export type CategoryQuestionsResponse = z.infer<typeof CategoryQuestionsResponse>;
-
-const ModelCell = z.looseObject({
-  model_id: str,
-  trials: optInt,
-  mentions: optInt,
-  mean_rank: optInt,
-});
-
 export const EntityOverviewResponse = z.looseObject({
   meta: z.unknown().optional(),
   entity: z.looseObject({
@@ -118,17 +92,6 @@ export const EntityOverviewResponse = z.looseObject({
       }),
     )
     .nullish(),
-  questions: z
-    .array(
-      z.looseObject({
-        slug: str,
-        text: str,
-        inclusion_rate_4w: optInt,
-        mean_rank: optInt,
-        models: z.array(ModelCell).nullish(),
-      }),
-    )
-    .nullish(),
   co_mentions: z
     .array(
       z.looseObject({
@@ -141,14 +104,11 @@ export const EntityOverviewResponse = z.looseObject({
       }),
     )
     .nullish(),
-  sources: z
+  trend: z
     .array(
       z.looseObject({
-        domain: str,
-        type: optStr,
-        answers: optInt,
-        questions: optInt,
-        surfaces: optInt,
+        category: CategoryRef,
+        points: z.array(z.looseObject({ week_start: str, methodology_version: optStr, rank: optInt, total: optInt })),
       }),
     )
     .nullish(),

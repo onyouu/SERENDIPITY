@@ -1,102 +1,80 @@
+import type { Atlas } from "../atlas/atlas";
 import { josa } from "./josa";
-import type { Api } from "../genrank/api";
-import { Taxonomy } from "./taxonomy";
 import { keywords, similarity } from "./text";
 import type { SeedCandidate } from "./types";
 
-let taxonomyCache: { at: number; tax: Taxonomy } | null = null;
-
-export async function getTaxonomy(api: Api): Promise<Taxonomy> {
-  if (taxonomyCache && Date.now() - taxonomyCache.at < 6 * 3600_000) return taxonomyCache.tax;
-  const tax = new Taxonomy(await api.categories());
-  taxonomyCache = { at: Date.now(), tax };
-  return tax;
-}
-
-export function resetTaxonomyCache() {
-  taxonomyCache = null;
-}
+const squash = (s: string) => s.toLowerCase().replace(/[\s·,.()'"“”‘’\-_/]/g, "");
 
 /**
- * Seed matching: free text -> GenRank categories.
- *  1. local lexical match of keywords (+ lexicon expansions) against all category names
- *  2. GenRank's own category search (names and measured question texts) for the top keywords
- *  3. GenRank entity search (brand / concept names) -> the categories those entities are ranked in
- * Each signal is kept as a human-readable reason so the user can see why a field was chosen.
- * Calls: 1 (taxonomy, cached) + up to 2 category searches + 1 entity search.
+ * Free text → fields to start from, with the reason for each.
+ *  1. a thing on the map that the text names ("다이소", "넷플릭스 말고"): its own fields, path starts with it
+ *  2. field names that share words with the text (particles stripped, small lexicon for synonyms)
+ *  3. a well known thing of a field (top ten) that the text names
+ * Fields without a way out this week are kept, but never placed above one that has.
  */
-export async function matchSeed(api: Api, text: string, opts: { maxApiQueries?: number } = {}): Promise<{ candidates: SeedCandidate[]; keywords: string[] }> {
-  const tax = await getTaxonomy(api);
-  const kws = keywords(text);
-  const primary = kws.filter((k) => k.weight === 1).map((k) => k.term);
-  const scores = new Map<string, SeedCandidate>();
-  const bump = (key: string, s: number, reason: SeedCandidate["reasons"][number]) => {
-    const t = tax.get(key);
-    if (!t) return;
-    const c = scores.get(key) ?? { key, label: t.name, level: t.level, top: tax.topOf(key), score: 0, reasons: [] };
-    c.score += s;
-    if (!c.reasons.some((r) => r.kind === reason.kind && r.detail === reason.detail)) c.reasons.push(reason);
-    scores.set(key, c);
+export function matchSeed(atlas: Atlas, text: string, limit = 8): SeedCandidate[] {
+  const found = new Map<string, SeedCandidate>();
+  const add = (key: string, score: number, reason: string, via?: string) => {
+    if (!atlas.isField(key)) return;
+    const exits = atlas.crossings(key).length;
+    const c = found.get(key);
+    if (!c) found.set(key, { key, label: atlas.fieldName(key), score, reason, via, exits });
+    else {
+      if (score > c.score) (c.reason = reason), (c.via = via ?? c.via);
+      c.score = Math.max(c.score, score) + 0.2 * Math.min(c.score, score);
+    }
   };
 
-  // 1. Local lexical match. Expansions of one word count once (best match per source word),
-  //    and a field that covers several different words of the sentence gets a bonus.
-  const covered = new Map<string, Set<string>>();
-  for (const node of tax.all()) {
-    const perSource = new Map<string, { s: number; detail: string }>();
-    const names = [node.name, node.nameEn ?? ""].filter(Boolean);
+  const whole = squash(text);
+  const words = new Set(text.split(/\s+/).flatMap((t) => [squash(t), ...keywords(t).filter((k) => k.weight === 1).map((k) => squash(k.term))]).filter((x) => x.length >= 2));
+  /** 1 = the text is the name, 0.8 = one of its words is, 0 = not named */
+  const named = (name: string) => {
+    const n = squash(name.replace(/\s*\([^)]*\)\s*$/, ""));
+    if (n.length < 2) return 0;
+    if (n === whole) return 1;
+    if (words.has(n)) return 0.8;
+    return n.length >= 4 && whole.includes(n) ? 0.75 : 0;
+  };
+
+  for (const [id, t] of Object.entries(atlas.data.things)) {
+    const hit = named(t.name);
+    if (!hit) continue;
+    Object.entries(t.in)
+      .sort((a, b) => a[1][0] - b[1][0])
+      .slice(0, 4)
+      .forEach(([f, [rank]], i) => add(f, hit * (3 - 0.2 * i), `${josa(t.name, "이/가")} ${rank}위인 분야`, id));
+  }
+  for (const key of atlas.fieldKeys()) {
+    for (const [, , name, rank] of atlas.top(key)) {
+      const hit = named(name);
+      if (hit) add(key, hit * 2.6, `${josa(name, "이/가")} ${rank}위인 분야`);
+    }
+  }
+
+  // A word that names a thing is not also read as a common noun (아이유 is not 아이).
+  const namedThing = [...found.values()].some((c) => c.score >= 3);
+  const kws = namedThing ? [] : keywords(text);
+  for (const key of atlas.fieldKeys()) {
+    const name = atlas.fieldName(key);
+    const flat = name.toLowerCase();
+    const area = atlas.fieldName(atlas.data.fields[key].parent ?? key).toLowerCase();
+    const bySource = new Map<string, { s: number; word: string }>();
     for (const k of kws) {
-      let best = 0;
-      for (const n of names) {
-        const nl = n.toLowerCase();
-        const sim = nl.includes(k.term) ? 1 : similarity(k.term, n);
-        best = Math.max(best, sim);
-      }
-      if (best < 0.5) continue;
+      // One syllable is inside too many names (술 in 미술); it only counts through the lexicon.
+      if (k.term.length < 2) continue;
+      const sim = flat.includes(k.term) ? 1 : similarity(k.term, name) >= 0.5 ? similarity(k.term, name) : area.includes(k.term) ? 0.7 : 0;
+      if (sim < 0.5) continue;
       const src = k.from ?? k.term;
-      const sc = best * k.weight * (node.level > 1 ? 1 : 0.4);
-      if (sc > (perSource.get(src)?.s ?? 0)) {
-        perSource.set(src, { s: sc, detail: k.from ? `"${k.from}" → "${k.term}" ⊂ ${node.name}` : `"${k.term}" ⊂ ${node.name}` });
-      }
+      const s = sim * k.weight * (squash(name) === squash(k.term) ? 1.3 : 1);
+      if (s > (bySource.get(src)?.s ?? 0)) bySource.set(src, { s, word: k.from ? `${k.from} → ${k.term}` : k.term });
     }
-    for (const [src, v] of perSource) bump(node.key, v.s, { kind: "lexical", detail: v.detail });
-    if (perSource.size) covered.set(node.key, new Set(perSource.keys()));
+    if (!bySource.size) continue;
+    const parts = [...bySource.values()];
+    const total = Math.max(...parts.map((p) => p.s)) * (1 + 0.5 * (parts.length - 1));
+    add(key, 2 * total, `분야 이름과 맞는 말: ${parts.map((p) => p.word).join(", ")}`);
   }
 
-  // 2. GenRank category search (matches names and the texts of measured questions).
-  const maxQ = opts.maxApiQueries ?? 2;
-  const queryTerms = [...primary].sort((a, b) => b.length - a.length).slice(0, maxQ);
-  const searches = await Promise.allSettled(queryTerms.map((q) => (q.length >= 2 ? api.searchCategories(q) : Promise.reject())));
-  searches.forEach((res, i) => {
-    if (res.status !== "fulfilled") return;
-    for (const c of res.value.categories.slice(0, 8)) {
-      const kind = c.match?.kind ?? "name";
-      const base = kind === "exact" ? 1.6 : kind === "name" ? 1.2 : 0.9;
-      bump(c.key, base * (c.match?.score ?? 0.6) * ((c.level ?? 1) > 1 ? 1 : 0.4), {
-        kind: kind === "question" ? "question" : "name",
-        detail: kind === "question" ? `질문 문장에 "${queryTerms[i]}" 포함` : `분야 이름에 "${queryTerms[i]}" 포함`,
-      });
-    }
-  });
-
-  // 3. Entity search: "노션" or "다윈" seeds a field through the entity's categories.
-  const entityQuery = text.trim().length <= 20 ? text.trim() : primary[0];
-  if (entityQuery && entityQuery.length >= 2) {
-    try {
-      const ents = await api.searchEntities(entityQuery);
-      for (const e of ents.entities.slice(0, 3)) {
-        const strength = e.match?.kind === "exact" ? 1.4 : 0.8;
-        for (const c of e.categories ?? []) bump(c.key, strength * (e.match?.score ?? 0.6), { kind: "entity", detail: `${josa(e.name, "이/가")} 순위에 오른 분야` });
-      }
-    } catch {
-      /* entity search is optional */
-    }
-  }
-
-  for (const [key, srcs] of covered) {
-    const c = scores.get(key);
-    if (c && srcs.size > 1) c.score *= 1 + 0.5 * (srcs.size - 1);
-  }
-  const candidates = [...scores.values()].sort((a, b) => b.score - a.score).slice(0, 8);
-  return { candidates, keywords: kws.map((k) => k.term) };
+  return [...found.values()]
+    .sort((a, b) => Number(b.exits > 0) - Number(a.exits > 0) || b.score - a.score || b.exits - a.exits)
+    .slice(0, limit);
 }

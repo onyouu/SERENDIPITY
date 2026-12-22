@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { GraphStore } from "@/lib/engine/graph";
 import { josa } from "@/lib/engine/josa";
 import { diversity, hubFactor, serendipityScore } from "@/lib/engine/score";
 import { Taxonomy } from "@/lib/engine/taxonomy";
 import { keywords, similarity, tokenize } from "@/lib/engine/text";
-import { personalizedPageRank, strongestPath } from "@/lib/engine/walk";
 
 const tax = new Taxonomy({
   categories: [
@@ -58,7 +56,11 @@ describe("serendipity score", () => {
 
 describe("text", () => {
   it("strips particles and stop words", () => {
-    expect(tokenize("혼자 공부하는 학생들을 위한 서비스를 만들고 싶어")).toEqual(["혼자", "공부", "학생", "서비스"]);
+    expect(tokenize("혼자 공부하는 학생들을 위한 서비스를 만들고 싶어")).toEqual(["혼자", "공부", "학생"]);
+  });
+  it("keeps words that only look like they end in a particle", () => {
+    expect(tokenize("고양이")).toEqual(["고양이"]);
+    expect(tokenize("책 읽기")).toEqual(["책"]);
   });
   it("expands with the lexicon at lower weight", () => {
     const k = keywords("음악과 인공지능");
@@ -78,37 +80,5 @@ describe("josa", () => {
     expect(josa("파인만 학습법", "과/와")).toBe("파인만 학습법과");
     expect(josa("엔델", "으로/로")).toBe("엔델로");
     expect(josa("공부법", "으로/로")).toBe("공부법으로");
-  });
-});
-
-describe("graph walk", () => {
-  const ev = { endpoint: "test", observed: true };
-  const g = new GraphStore(tax);
-  g.categoryNode("a1");
-  g.categoryNode("b1");
-  for (const id of ["x", "y", "hub"]) g.addNode({ id: `entity:${id}`, kind: "entity", key: id, label: id });
-  g.addEdge("RANKED_IN", "entity:x", "category:a1", 0.9, ev);
-  g.addEdge("CO_MENTIONED_WITH", "entity:x", "entity:y", 0.8, ev);
-  g.addEdge("RANKED_IN", "entity:y", "category:b1", 0.9, ev);
-  g.addEdge("RANKED_IN", "entity:hub", "category:a1", 0.2, ev);
-  g.addEdge("RANKED_IN", "entity:hub", "category:b1", 0.2, ev);
-
-  it("finds the strongest observed path, not the shortest", () => {
-    const p = strongestPath(g, ["category:a1"], "category:b1")!;
-    expect(p.nodes).toEqual(["category:a1", "entity:x", "entity:y", "category:b1"]);
-    expect(p.edges.every((e) => e.evidence.observed)).toBe(true);
-  });
-  it("respects avoid sets (path diversity)", () => {
-    const p = strongestPath(g, ["category:a1"], "category:b1", { avoid: new Set(["entity:x"]) })!;
-    expect(p.nodes).toEqual(["category:a1", "entity:hub", "category:b1"]);
-  });
-  it("PPR keeps most mass near the seed", () => {
-    const r = personalizedPageRank(g, ["category:a1"]);
-    expect(r.get("category:a1")!).toBeGreaterThan(r.get("category:b1")!);
-  });
-  it("taxonomy edges never carry relevance", () => {
-    g.addEdge("CHILD_OF", "category:a1", "category:b1", 1, ev);
-    const p = strongestPath(g, ["category:a1"], "category:b1")!;
-    expect(p.edges.some((e) => e.type === "CHILD_OF")).toBe(false);
   });
 });

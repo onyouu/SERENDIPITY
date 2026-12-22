@@ -12,7 +12,7 @@ describe("GenRankClient", () => {
 
   it("caches responses and de-duplicates concurrent identical requests", async () => {
     const t = vi.fn<Transport>(async () => ok({ v: 1 }));
-    const c = new GenRankClient({ transport: t, mode: "live" });
+    const c = new GenRankClient({ transport: t });
     const [a, b] = await Promise.all([c.get("/x", { language: "ko" }, S), c.get("/x", { language: "ko" }, S)]);
     await c.get("/x", { language: "ko" }, S);
     expect(a).toEqual({ v: 1 });
@@ -29,7 +29,7 @@ describe("GenRankClient", () => {
       ++n === 1
         ? { status: 429, headers: new Headers({ "retry-after": "2", "x-ratelimit-limit": "30", "x-ratelimit-remaining": "0" }), body: { error: "slow down", code: "RATE_LIMITED" } }
         : ok({ v: 2 }, { "x-ratelimit-limit": "30", "x-ratelimit-remaining": "29", "x-quota-limit": "1000", "x-quota-remaining": "998" });
-    const c = new GenRankClient({ transport: t, mode: "live", sleep });
+    const c = new GenRankClient({ transport: t, sleep });
     await expect(c.get("/y", {}, S)).resolves.toEqual({ v: 2 });
     expect(sleep).toHaveBeenCalledWith(2250);
     expect(c.usage.retries).toBe(1);
@@ -38,7 +38,7 @@ describe("GenRankClient", () => {
 
   it("never retries QUOTA_EXCEEDED", async () => {
     const t = vi.fn<Transport>(async () => ({ status: 429, headers: new Headers({ "retry-after": "3600" }), body: { error: "day used", code: "QUOTA_EXCEEDED" } }));
-    const c = new GenRankClient({ transport: t, mode: "live", sleep: async () => {} });
+    const c = new GenRankClient({ transport: t, sleep: async () => {} });
     await expect(c.get("/z", {}, S)).rejects.toMatchObject({ code: "QUOTA_EXCEEDED", status: 429 });
     expect(t).toHaveBeenCalledTimes(1);
   });
@@ -46,7 +46,7 @@ describe("GenRankClient", () => {
   it("backs off on 503 and gives up after maxRetries", async () => {
     const t = vi.fn<Transport>(async () => ({ status: 503, headers: new Headers(), body: { error: "busy", code: "UNAVAILABLE" } }));
     const sleep = vi.fn(async (_ms: number) => {});
-    const c = new GenRankClient({ transport: t, mode: "live", sleep, maxRetries: 2 });
+    const c = new GenRankClient({ transport: t, sleep, maxRetries: 2 });
     await expect(c.get("/w", {}, S)).rejects.toBeInstanceOf(GenRankError);
     expect(t).toHaveBeenCalledTimes(3);
     const waits = (sleep.mock.calls as unknown as number[][]).map((c) => c[0]);
@@ -55,13 +55,13 @@ describe("GenRankClient", () => {
 
   it("does not wait longer than maxWaitMs for a long Retry-After", async () => {
     const t = vi.fn<Transport>(async () => ({ status: 429, headers: new Headers({ "retry-after": "50" }), body: { error: "x", code: "RATE_LIMITED" } }));
-    const c = new GenRankClient({ transport: t, mode: "live", sleep: async () => {}, maxWaitMs: 5000 });
+    const c = new GenRankClient({ transport: t, sleep: async () => {}, maxWaitMs: 5000 });
     await expect(c.get("/v", {}, S)).rejects.toMatchObject({ code: "RATE_LIMITED", retryAfter: 50 });
     expect(t).toHaveBeenCalledTimes(1);
   });
 
   it("rejects responses that do not match the schema", async () => {
-    const c = new GenRankClient({ transport: async () => ok({ v: "nope" }), mode: "live" });
+    const c = new GenRankClient({ transport: async () => ok({ v: "nope" }) });
     await expect(c.get("/s", {}, S)).rejects.toMatchObject({ code: "SCHEMA_MISMATCH" });
   });
 
@@ -71,7 +71,7 @@ describe("GenRankClient", () => {
       if (++n < 3) throw new Error("ECONNRESET");
       return ok({ v: 3 });
     };
-    const c = new GenRankClient({ transport: t, mode: "live", sleep: async () => {} });
+    const c = new GenRankClient({ transport: t, sleep: async () => {} });
     await expect(c.get("/n", {}, S)).resolves.toEqual({ v: 3 });
   });
 
@@ -85,7 +85,7 @@ describe("GenRankClient", () => {
       active--;
       return ok({ v: 1 });
     };
-    const c = new GenRankClient({ transport: t, mode: "live", concurrency: 2 });
+    const c = new GenRankClient({ transport: t, concurrency: 2 });
     await Promise.all(Array.from({ length: 8 }, (_, i) => c.get(`/p${i}`, {}, S)));
     expect(peak).toBe(2);
   });

@@ -1,68 +1,20 @@
-/** Heterogeneous knowledge graph built from GenRank.com API responses. */
+/** What the server sends to the screen. Everything in a path was read from GenRank.com rankings. */
 
-export type NodeKind = "category" | "entity" | "question" | "source";
-
-export type EdgeType =
-  | "RANKED_IN" // entity is ranked in a category (observed: /categories/{key}/graph nodes, /entities/{id}/overview categories)
-  | "CO_MENTIONED_WITH" // two entities named in the same AI answers (observed: graph edges, overview co_mentions)
-  | "CITED_FOR" // a source domain cited by answers about an entity / category (observed)
-  | "ASKED_IN" // a measured question belongs to a category (observed)
-  | "CHILD_OF"; // category taxonomy (observed: parent_key); never used to carry relevance
-
-export interface Evidence {
-  /** API route the relation was read from, e.g. "/categories/{key}/graph". */
-  endpoint: string;
-  /** Observation window, e.g. "2026-11-22 ~ 2026-12-13 (4주)". */
-  window?: string;
-  answers?: number;
-  questions?: number;
-  surfaces?: number;
-  mentions?: number;
-  rank?: number;
-  total?: number;
-  /** true = read directly from the API. false = derived by Serendipity. */
-  observed: boolean;
-  note?: string;
-}
+export type NodeKind = "category" | "entity";
 
 export interface GNode {
-  id: string; // "<kind>:<key>"
+  id: string; // "category:<field key>" | "entity:<GenRank entity id>"
   kind: NodeKind;
   key: string;
   label: string;
-  /** category: tree level; entity: unknown */
-  level?: number;
-  /** category key of the top-level ancestor (categories) */
-  top?: string;
-  /** entity: total mentions seen (popularity proxy) */
-  mentions?: number;
-  /** entity: categories it is ranked in (keys), once expanded */
-  categories?: string[];
-  expanded?: boolean;
-  domainType?: string;
-  text?: string;
-  /** category: taxonomy distance from the current seed, 0..1 (for drawing rings) */
-  novelty?: number;
-}
-
-export interface TopField {
-  key: string;
-  label: string;
-}
-
-export interface GEdge {
-  id: string;
-  type: EdgeType;
-  source: string;
-  target: string;
-  /** Strength in (0, 1], derived from observed counts. */
-  weight: number;
-  evidence: Evidence;
-}
-
-export interface Fragment {
-  nodes: GNode[];
-  edges: GEdge[];
+  /** page on GenRank.com with the same figures */
+  url: string;
+  /** address of this node inside Serendipity */
+  href: string;
+  /** fields: line colour, one per top-level area */
+  color?: string;
+  /** things: number of fields it is ranked in */
+  fields?: number;
 }
 
 export interface ScoreParts {
@@ -74,25 +26,42 @@ export interface ScoreParts {
   total: number;
 }
 
-export interface PathStep {
-  node: GNode;
-  /** Edge from the previous step to this node (undefined for the first step). */
-  edge?: GEdge;
+/** One crossing: a thing ranked in both fields. */
+export interface Step {
+  from: GNode;
+  via: GNode;
+  to: GNode;
+  fromRank: number;
+  fromAnswers: number;
+  toRank: number;
+  toAnswers: number;
 }
 
 export interface Discovery {
   target: GNode;
-  path: PathStep[];
+  /** node ids, field → thing → field → … */
+  path: string[];
+  steps: Step[];
   score: ScoreParts;
-  treeDistance: number;
+  /** three things of the last field to try; platforms and the bridge itself are left out */
+  tryouts: Tryout[];
+}
+
+export interface Tryout {
+  name: string;
+  slug: string;
+  url: string;
   why: string;
+  action: { label: string; href: string };
 }
 
 export interface SeedCandidate {
   key: string;
   label: string;
-  level: number;
-  top?: string;
   score: number;
-  reasons: Array<{ kind: "name" | "question" | "entity" | "lexical"; detail: string }>;
+  reason: string;
+  /** set when the seed is a thing: the path starts with it */
+  via?: string;
+  /** things leading out of this field this week */
+  exits: number;
 }

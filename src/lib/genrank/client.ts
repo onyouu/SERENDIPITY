@@ -6,7 +6,7 @@
  *  2. In-flight de-duplication: concurrent identical requests share one promise.
  *  3. Concurrency limit (default 3 at once) so a burst never trips the per-minute limit.
  *  4. Transport: real HTTPS with Bearer auth and Next.js persistent data cache
- *     (`next.revalidate`), or the labelled sample transport when no key is set.
+ *     (`next.revalidate`).
  *  5. Retry with exponential backoff + jitter on 429 RATE_LIMITED and 503,
  *     honouring Retry-After, capped so a serverless function never hangs.
  *     429 QUOTA_EXCEEDED is never retried (it resets at midnight KST).
@@ -40,7 +40,6 @@ export class GenRankError extends Error {
 }
 
 export interface Usage {
-  mode: "live" | "sample";
   calls: number;
   cacheHits: number;
   deduped: number;
@@ -54,7 +53,6 @@ export interface Usage {
 
 export interface ClientOptions {
   transport: Transport;
-  mode: "live" | "sample";
   ttlMs?: number;
   maxEntries?: number;
   concurrency?: number;
@@ -84,7 +82,7 @@ export class GenRankClient {
   private active = 0;
   private queue: Array<() => void> = [];
   readonly usage: Usage;
-  private opts: Required<Omit<ClientOptions, "transport" | "mode">> & Pick<ClientOptions, "transport" | "mode">;
+  private opts: Required<Omit<ClientOptions, "transport">> & Pick<ClientOptions, "transport">;
 
   constructor(options: ClientOptions) {
     this.opts = {
@@ -96,12 +94,9 @@ export class GenRankClient {
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
       ...options,
     };
-    this.usage = { mode: options.mode, calls: 0, cacheHits: 0, deduped: 0, retries: 0, errors: 0 };
+    this.usage = { calls: 0, cacheHits: 0, deduped: 0, retries: 0, errors: 0 };
   }
 
-  get mode() {
-    return this.opts.mode;
-  }
 
   async get<T>(path: string, params: Params, schema: z.ZodType<T>): Promise<T> {
     const key = `${path}?${buildQuery(params)}`;
