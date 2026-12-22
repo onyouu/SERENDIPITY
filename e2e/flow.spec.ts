@@ -66,6 +66,13 @@ test("a way can be handed on, and followed further", async ({ page, context, isM
   await page.getByRole("button", { name: "공유하기" }).click();
   await expect(page.getByText("주소를 복사했습니다.")).toBeVisible();
   expect(decodeURI(await page.evaluate(() => navigator.clipboard.readText()))).toBe(decodeURI(page.url()));
+  // A new place is read from its name, however far down the last one was.
+  await page.getByRole("complementary").evaluate((el) => el.scrollTo(0, 9999));
+  await page.getByRole("navigation", { name: "지금 있는 곳" }).getByRole("link", { name: "전체 지도" }).click();
+  await expect(title(page)).toHaveText("AI가 이어 놓은 세계");
+  await expect.poll(() => page.getByRole("complementary").evaluate((el) => el.scrollTop)).toBe(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/path\//);
   const picture = await page.request.get((await page.getByRole("link", { name: "그림으로 저장" }).getAttribute("href"))!);
   expect(picture.headers()["content-type"]).toBe("image/png");
   await page.getByRole("button", { name: "마지막 역에서 더 이어 가기" }).click();

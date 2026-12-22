@@ -35,6 +35,12 @@ body {
   box-shadow: 0 0 0 2px var(--color-ink);
 }
 
+/* Takes focus so that a screen reader says where one has arrived; it is not a control. */
+h1:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 ::selection {
   background: var(--color-mark);
 }
